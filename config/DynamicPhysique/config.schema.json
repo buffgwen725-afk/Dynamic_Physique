@@ -1,0 +1,307 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dynamic Physique configuration",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fatGainPerPoint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleGainPerTrainingPoint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleGainPerFoodPoint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fatBurnPerTrainingPoint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fatDecayPerDay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleDecayPerDay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleDecayDelayDays": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 365
+        },
+        "dailyTrainingCap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "fatGainCurve": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "muscleGainCurve": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        }
+      }
+    },
+    "food": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultPoints": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "points"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5000
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "formLists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "ignoreKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignoreFormLists": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "itemOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          }
+        },
+        "fatLossMinHunger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skills": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxMorph": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "morphCap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "easing": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "easeIn",
+            "easeOut",
+            "smoothstep"
+          ]
+        },
+        "easingPower": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "female": {
+          "$ref": "#/definitions/bodySide"
+        },
+        "male": {
+          "$ref": "#/definitions/bodySide"
+        }
+      }
+    },
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxDelta": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fat": {
+          "$ref": "#/definitions/faceWeights"
+        },
+        "extended": {
+          "$ref": "#/definitions/faceWeights"
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bodyDebounceMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "faceThreshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "faceMinHours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 720
+        },
+        "tickSeconds": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 60
+        }
+      }
+    },
+    "compat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pumpingIronPlugin": {
+          "type": "string"
+        },
+        "restoreWeightAfterSleep": {
+          "type": "boolean"
+        },
+        "obeyRaceMenuOpen": {
+          "type": "boolean"
+        },
+        "logMissingMorphs": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "sliderWeights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weight": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 5
+          }
+        }
+      }
+    },
+    "bodySide": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fat": {
+          "$ref": "#/definitions/sliderWeights"
+        },
+        "muscle": {
+          "$ref": "#/definitions/sliderWeights"
+        }
+      }
+    },
+    "faceWeights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "morph",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "morph": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weight": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

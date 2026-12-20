@@ -1,0 +1,7 @@
+build/
+.xmake/
+dist/
+.clibdt/
+
+.vcpkg-installed/
+compile_commands.json

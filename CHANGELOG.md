@@ -1,0 +1,59 @@
+# Changelog
+
+## 1.0.0 — 2026-12-20
+
+First public release of Dynamic Physique.
+
+### Included
+
+- Native SKSE plugin supporting Skyrim SE 1.5.97, AE 1.6.x/1.7.x and VR in a
+  single DLL (Address Library).
+- Independent fat and muscle scores decoupled from vanilla `Weight`, applied as
+  additive `DFM_Fat` and `DFM_Muscle` morphs over OBody/RaceMenu.
+- Food detection through SunHelm tiers (`_SH_*`) with `defaultPoints=0` by
+  default. Fat only increases from points exceeding current SunHelm hunger
+  (`_SHCurrentHungerLevel`); eating only to satisfy hunger does not add fat.
+- Training driven by combat skill increases with a daily cap; training burns
+  fat only when the character is hungry or worse.
+- Fat loss gating: daily decay and training fat burn only reduce fat while
+  SunHelm hunger is at or above `fatLossMinHunger` (140 by default, the
+  “Hungry” stage). Fed or satiated characters do not lose fat.
+- Visible growth rates by default; muscle decays after inactivity.
+- Face morphs over the 19 vanilla `TESNPC::FaceData` morphs (18 useful) plus
+  38 extended RaceMenu/ECE/EFM morphs through RaceMenu's `FaceMorph` interface;
+  muscle does not alter the face. Negative base morph values are preserved and
+  extended deltas are persisted in the co-save.
+- Pumping Iron `Weight` guard with pre-sleep capture and baseline refresh
+  (`dfm_captureweight`).
+- SKSE co-save persistence tolerant of future record versions.
+- English config-driven MCM for UIHOLD and SkyUI/MCM Helper with its own quest
+  (`DFM_MCMQuest`), 33 options across 5 pages, including minimum hunger for fat
+  loss.
+- Lightweight ESL-flagged ESP with a single record and `Skyrim.esm` as its only
+  master.
+- Console commands `dfm_*` for debugging and reload.
+- Body morph mapping: fat drives `Chubby*` sliders (including `ChubbyArms`,
+  `ChubbyLegs`, `ChubbyButt`, `ChubbyWaist`, and HIMBO `Chubby`,
+  `LegsChubby`, `TorsoBellyChub`) with belly/hip/chest support; muscle drives
+  3BA `Muscle*` sliders and HIMBO muscle sliders.
+- Base `0` leaves morphs untouched (no zero `DFM_*` keys are written). Scores
+  range from `0` to `1`; growth limits are `maxMorph=1.0`, `morphCap=1.25` and
+  `face.maxDelta=0.5`, with `easeOut` scaling (power 2.5) that keeps the same
+  maximum at score `1`.
+- Fixed AE crash in training point calculation by using the runtime-aware
+  `AsActorValueOwner()->GetBaseActorValue(...)` accessor.
+- Fixed negative face morph clamping so baseline values such as
+  `CheeksUpDown=-0.6` are preserved on apply and removal (`[-1, 1]`).
+- GIF/MP4 previews generated with animations paused and 0.20 score jumps,
+  covering body and face for fat, muscle and combined growth.
+
+### Notes
+
+- Requires SKSE64, Address Library / VR Address Library, RaceMenu, and UIHOLD
+  or SkyUI + MCM Helper.
+- SunHelm is the food detection and hunger source; without it, food does not
+  add fat unless tiers or `defaultPoints` are configured, and the fallback
+  allows fat loss and treats all points as excess.
+- 3BA (female) and HIMBO (male) are the included body maps; maps are editable
+  through JSON.
+- Requires the Microsoft Visual C++ Redistributable 2015-2022 x64.

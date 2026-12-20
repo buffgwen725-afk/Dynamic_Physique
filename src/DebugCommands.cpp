@@ -1,0 +1,241 @@
+#include "DebugCommands.h"
+
+#include "BodyMorphs.h"
+#include "Config.h"
+#include "Events.h"
+#include "FaceMorphs.h"
+#include "Food.h"
+#include "RaceMenu.h"
+#include "State.h"
+#include "Tick.h"
+
+#include "racemenu/FaceMorphInterface.h"
+#include "racemenu/IPluginInterface.h"
+
+#include <RE/C/ConsoleLog.h>
+#include <RE/P/PlayerCharacter.h>
+#include <RE/S/Sexes.h>
+#include <RE/T/TESNPC.h>
+#include <RE/T/TESObjectREFR.h>
+#include <SKSE/Logger.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string_view>
+
+namespace
+{
+    bool g_registered{ false };
+
+    void print(const char* a_text)
+    {
+        if (auto* console = RE::ConsoleLog::GetSingleton()) {
+            console->Print("%s", a_text);
+        }
+        SKSE::log::info("{}", a_text);
+    }
+
+    bool parseScore(const char* a_argument, float& a_out)
+    {
+        if (!a_argument || *a_argument == '\0') {
+            return false;
+        }
+
+        char* end = nullptr;
+        const auto value = std::strtof(a_argument, &end);
+        if (end == a_argument || !std::isfinite(value)) {
+            return false;
+        }
+
+        a_out = (std::clamp)(value, 0.0f, 1.0f);
+        return true;
+    }
+
+    bool status(RE::TESObjectREFR*, const char*)
+    {
+        const auto& state = DP::State::Get();
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        auto* actorBase = player ? player->GetActorBase() : nullptr;
+        const auto weight = actorBase ? actorBase->weight : 0.0f;
+        const char* sex = actorBase && actorBase->GetSex() == RE::SEX::kMale ? "male" : "female";
+
+        char hungerBuffer[32]{};
+        float hunger = 0.0f;
+        if (DP::Food::TryGetSunHelmHunger(hunger)) {
+            std::snprintf(hungerBuffer, sizeof(hungerBuffer), "%.1f", hunger);
+        } else {
+            std::snprintf(hungerBuffer, sizeof(hungerBuffer), "n/a");
+        }
+
+        char buffer[640]{};
+        std::snprintf(buffer, sizeof(buffer),
+            "DFM status: fat=%.3f muscle=%.3f hunger=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s",
+            state.Fat(), state.Muscle(), hungerBuffer,
+            DP::Food::IsHungryOrWorse() ? "yes" : "no",
+            state.BaselineWeight(), weight, sex,
+            DP::RaceMenu::Available() ? "ready" : "no-interface");
+        print(buffer);
+        return true;
+    }
+
+    bool setFat(RE::TESObjectREFR*, const char* a_argument)
+    {
+        float value = 0.0f;
+        if (!parseScore(a_argument, value)) {
+            print("DFM: uso: dfm_setfat <0.0-1.0>");
+            return false;
+        }
+
+        auto& state = DP::State::Get();
+        state.SetScores(value, state.Muscle());
+        DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
+        DP::FaceMorphs::Apply(state.Fat());
+        DP::Tick::MarkBodyDirty();
+        print("DFM: fat actualizado");
+        return true;
+    }
+
+    bool setMuscle(RE::TESObjectREFR*, const char* a_argument)
+    {
+        float value = 0.0f;
+        if (!parseScore(a_argument, value)) {
+            print("DFM: uso: dfm_setmuscle <0.0-1.0>");
+            return false;
+        }
+
+        auto& state = DP::State::Get();
+        state.SetScores(state.Fat(), value);
+        DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
+        DP::FaceMorphs::Apply(state.Fat());
+        DP::Tick::MarkBodyDirty();
+        print("DFM: muscle actualizado");
+        return true;
+    }
+
+    bool apply(RE::TESObjectREFR*, const char*)
+    {
+        const auto& state = DP::State::Get();
+        DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
+        DP::FaceMorphs::Apply(state.Fat());
+        print("DFM: morphs reaplicados");
+        return true;
+    }
+
+    bool clear(RE::TESObjectREFR*, const char*)
+    {
+        DP::FaceMorphs::Clear();
+        DP::BodyMorphs::Clear();
+        print("DFM: morphs limpiados");
+        return true;
+    }
+
+    bool reset(RE::TESObjectREFR*, const char*)
+    {
+        DP::FaceMorphs::Clear();
+        DP::BodyMorphs::Clear();
+        DP::State::Get().Reset();
+        DP::Events::EnsureBaseline();
+        DP::BodyMorphs::ResetCache();
+        DP::Tick::MarkBodyDirty();
+        DP::Tick::MarkFaceDirty();
+        print("DFM: estado reseteado");
+        return true;
+    }
+
+    bool reload(RE::TESObjectREFR*, const char*)
+    {
+        DP::Config::Load();
+        DP::BodyMorphs::Clear();
+        DP::FaceMorphs::Clear();
+        DP::Tick::MarkBodyDirty();
+        DP::Tick::MarkFaceDirty();
+        print("DFM: configuración recargada");
+        return true;
+    }
+
+    bool faceStatus(RE::TESObjectREFR*, const char*)
+    {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        auto* actorBase = player ? player->GetActorBase() : nullptr;
+        if (!actorBase) {
+            print("DFM face: jugador no disponible");
+            return false;
+        }
+
+        auto* face = DP::RaceMenu::FaceMorph();
+        if (!face) {
+            print("DFM face: interfaz FaceMorph de RaceMenu no disponible");
+            return false;
+        }
+
+        const auto get = [&](const char* a_name) {
+            return face->GetMorphValueByName(actorBase, SKEEFixedString{ a_name });
+        };
+        char buffer[512]{};
+        std::snprintf(buffer, sizeof(buffer),
+            "DFM face: fat=%.3f RANs_Weight=%.3f CME_CheeksBlow=%.3f CME_JawWidth=%.3f EFM_Cheek_Width=%.3f EFM_Jaw_Width=%.3f",
+            DP::State::Get().Fat(), get("RANs_Weight"), get("CME_CheeksBlow"),
+            get("CME_JawWidth"), get("EFM_Cheek_Width"), get("EFM_Jaw_Width"));
+        print(buffer);
+        return true;
+    }
+
+    bool weight(RE::TESObjectREFR*, const char*)
+    {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        auto* actorBase = player ? player->GetActorBase() : nullptr;
+        if (!actorBase) {
+            print("DFM: jugador no disponible");
+            return false;
+        }
+
+        char buffer[256]{};
+        std::snprintf(buffer, sizeof(buffer),
+            "DFM: baseline=%.2f current=%.2f",
+            DP::State::Get().BaselineWeight(), actorBase->weight);
+        print(buffer);
+        return true;
+    }
+
+    bool captureWeight(RE::TESObjectREFR*, const char*)
+    {
+        DP::Events::RefreshBaseline();
+        char buffer[256]{};
+        std::snprintf(buffer, sizeof(buffer),
+            "DFM: baseline actualizado a %.2f", DP::State::Get().BaselineWeight());
+        print(buffer);
+        return true;
+    }
+}
+
+namespace DP::DebugCommands
+{
+    void Register()
+    {
+        if (g_registered) {
+            return;
+        }
+
+        auto* commands = RaceMenu::Commands();
+        if (!commands) {
+            SKSE::log::warn("DebugCommands: interfaz Command no disponible");
+            return;
+        }
+
+        commands->RegisterCommand("dfm_status", "Dynamic Physique: estado actual", &status);
+        commands->RegisterCommand("dfm_setfat", "Dynamic Physique: dfm_setfat <0-1>", &setFat);
+        commands->RegisterCommand("dfm_setmuscle", "Dynamic Physique: dfm_setmuscle <0-1>", &setMuscle);
+        commands->RegisterCommand("dfm_apply", "Dynamic Physique: reaplicar morphs", &apply);
+        commands->RegisterCommand("dfm_clear", "Dynamic Physique: limpiar morphs", &clear);
+        commands->RegisterCommand("dfm_reset", "Dynamic Physique: resetear estado", &reset);
+        commands->RegisterCommand("dfm_reload", "Dynamic Physique: recargar config.json", &reload);
+        commands->RegisterCommand("dfm_weight", "Dynamic Physique: ver Weight", &weight);
+        commands->RegisterCommand("dfm_face", "Dynamic Physique: ver morphs de cara extendidos", &faceStatus);
+        commands->RegisterCommand("dfm_captureweight", "Dynamic Physique: fijar el baseline al Weight actual", &captureWeight);
+
+        g_registered = true;
+        SKSE::log::info("DebugCommands: comandos dfm_* registrados");
+    }
+}

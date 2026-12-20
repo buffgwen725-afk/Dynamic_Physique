@@ -1,0 +1,496 @@
+{
+  "modName": "DynamicPhysique",
+  "displayName": "Dynamic Physique",
+  "minMcmVersion": 9,
+  "cursorFillMode": "topToBottom",
+  "pages": [
+    {
+      "pageDisplayName": "Progression",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Food and training"
+        },
+        {
+          "id": "fFatGainPerPoint:State",
+          "type": "slider",
+          "text": "Fat gain per excess food point",
+          "help": "How much fat score each food point consumed above current SunHelm hunger adds. Eating only to satisfy hunger does not add fat.",
+          "valueOptions": {
+            "min": 1e-05,
+            "max": 0.002,
+            "step": 1e-05,
+            "defaultValue": 0.0005,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMuscleGainPerTrainingPoint:State",
+          "type": "slider",
+          "text": "Muscle per training point",
+          "help": "How much muscle a skill-up adds.",
+          "valueOptions": {
+            "min": 0.001,
+            "max": 0.1,
+            "step": 0.001,
+            "defaultValue": 0.02,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMuscleGainPerFoodPoint:State",
+          "type": "slider",
+          "text": "Muscle per food point",
+          "help": "Small protein contribution from food.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 0.001,
+            "step": 1e-05,
+            "defaultValue": 4e-05,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fFatBurnPerTrainingPoint:State",
+          "type": "slider",
+          "text": "Fat burn per training point",
+          "help": "Calories burned by training.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 0.01,
+            "step": 0.0001,
+            "defaultValue": 0.002,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fDailyTrainingCap:State",
+          "type": "slider",
+          "text": "Daily training cap",
+          "help": "Maximum training points counted per game day.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 100.0,
+            "step": 1.0,
+            "defaultValue": 30.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Exercise weights"
+        },
+        {
+          "id": "fOneHanded:Exercise",
+          "type": "slider",
+          "text": "One-handed",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 1.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fTwoHanded:Exercise",
+          "type": "slider",
+          "text": "Two-handed",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 1.2,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fBlock:Exercise",
+          "type": "slider",
+          "text": "Block",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 0.8,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fHeavyArmor:Exercise",
+          "type": "slider",
+          "text": "Heavy armor",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 1.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fLightArmor:Exercise",
+          "type": "slider",
+          "text": "Light armor",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 0.7,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fSmithing:Exercise",
+          "type": "slider",
+          "text": "Smithing",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 0.6,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fArchery:Exercise",
+          "type": "slider",
+          "text": "Archery",
+          "help": "Training points per skill increase.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 0.8,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Body morph scaling"
+        },
+        {
+          "id": "fMaxMorph:Body",
+          "type": "slider",
+          "text": "Max body morph",
+          "help": "Scale applied to the configured body slider weights.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 1.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMorphCap:Body",
+          "type": "slider",
+          "text": "Body morph cap",
+          "help": "Upper bound for each individual body slider morph.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 5.0,
+            "step": 0.05,
+            "defaultValue": 1.25,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Curves"
+        },
+        {
+          "id": "fFatGainCurve:State",
+          "type": "slider",
+          "text": "Fat gain curve",
+          "help": "Higher values slow fat gain as the score rises.",
+          "valueOptions": {
+            "min": 0.1,
+            "max": 3.0,
+            "step": 0.1,
+            "defaultValue": 1.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMuscleGainCurve:State",
+          "type": "slider",
+          "text": "Muscle gain curve",
+          "help": "Higher values slow muscle gain as the score rises.",
+          "valueOptions": {
+            "min": 0.1,
+            "max": 3.0,
+            "step": 0.1,
+            "defaultValue": 1.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Decay"
+        },
+        {
+          "id": "fFatDecayPerDay:State",
+          "type": "slider",
+          "text": "Fat decay per day",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 0.05,
+            "step": 0.001,
+            "defaultValue": 0.01,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMuscleDecayPerDay:State",
+          "type": "slider",
+          "text": "Muscle decay per day",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 0.02,
+            "step": 0.0005,
+            "defaultValue": 0.01,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMuscleDecayDelayDays:State",
+          "type": "slider",
+          "text": "Muscle decay delay (days)",
+          "help": "Days without training before muscle starts to decay.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 30.0,
+            "step": 0.5,
+            "defaultValue": 2.0,
+            "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "Food",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Food tiers"
+        },
+        {
+          "id": "fDefaultPoints:Food",
+          "type": "slider",
+          "text": "Default food points",
+          "help": "Used when no tier keyword or formlist matches.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 500.0,
+            "step": 1.0,
+            "defaultValue": 0.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fLightPoints:Food",
+          "type": "slider",
+          "text": "Light food points",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 500.0,
+            "step": 1.0,
+            "defaultValue": 40.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMediumPoints:Food",
+          "type": "slider",
+          "text": "Medium food points",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 500.0,
+            "step": 1.0,
+            "defaultValue": 75.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fHeavyPoints:Food",
+          "type": "slider",
+          "text": "Heavy food points",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 500.0,
+            "step": 1.0,
+            "defaultValue": 125.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fSoupPoints:Food",
+          "type": "slider",
+          "text": "Soup points",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 500.0,
+            "step": 1.0,
+            "defaultValue": 75.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Fat loss"
+        },
+        {
+          "id": "fFatLossMinHunger:Food",
+          "type": "slider",
+          "text": "Minimum hunger for fat loss",
+          "help": "SunHelm hunger level at or above which fat decay and training burn reduce fat. 140 = Hungry. Set 0 to always allow fat loss.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 1000.0,
+            "step": 5.0,
+            "defaultValue": 140.0,
+            "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "Face",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Face sliders"
+        },
+        {
+          "id": "fMaxDelta:Face",
+          "type": "slider",
+          "text": "Maximum face delta",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.01,
+            "defaultValue": 0.5,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fThreshold:Face",
+          "type": "slider",
+          "text": "Face update threshold",
+          "help": "Minimum change before the face is updated again.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 0.1,
+            "step": 0.001,
+            "defaultValue": 0.01,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
+          "id": "fMinHours:Face",
+          "type": "slider",
+          "text": "Face update interval (hours)",
+          "help": "0 disables periodic face updates; sleep/wait/menu still apply.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 72.0,
+            "step": 1.0,
+            "defaultValue": 12.0,
+            "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "Timing",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Performance"
+        },
+        {
+          "id": "iBodyDebounceMs:Timing",
+          "type": "slider",
+          "text": "Body debounce (ms)",
+          "help": "Minimum time between body morph commits.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 2000.0,
+            "step": 10.0,
+            "defaultValue": 250.0,
+            "sourceType": "ModSettingInt"
+          }
+        },
+        {
+          "id": "fTickSeconds:Timing",
+          "type": "slider",
+          "text": "Tick interval (seconds)",
+          "valueOptions": {
+            "min": 0.05,
+            "max": 2.0,
+            "step": 0.05,
+            "defaultValue": 0.25,
+            "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "Compatibility",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Pumping Iron"
+        },
+        {
+          "id": "bRestoreWeightAfterSleep:Compat",
+          "type": "toggle",
+          "text": "Restore Weight after sleep",
+          "help": "Undo Pumping Iron's vanilla Weight change after sleeping.",
+          "valueOptions": {
+            "defaultValue": true,
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "type": "header",
+          "text": "RaceMenu"
+        },
+        {
+          "id": "bObeyRaceMenuOpen:Compat",
+          "type": "toggle",
+          "text": "Pause morphs while RaceMenu is open",
+          "valueOptions": {
+            "defaultValue": true,
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "type": "header",
+          "text": "Logging"
+        },
+        {
+          "id": "bLogMissingMorphs:Compat",
+          "type": "toggle",
+          "text": "Log missing face morphs",
+          "valueOptions": {
+            "defaultValue": false,
+            "sourceType": "ModSettingBool"
+          }
+        }
+      ]
+    }
+  ]
+}

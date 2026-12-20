@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Dynamic_Physique",
+  "version": "1.0.0",
+  "author": "BuffGwen",
+  "description": "dynamically changes a player's physique based on their eating and training habits",
+  "libraries": {
+    "clibutil": {
+      "name": "clibutil",
+      "revision": "5f845f38089c7ee92f01c000de420570b8cfee0c",
+      "repository": "https://github.com/powerof3/ClibUtil.git"
+    },
+    "commonlib": {
+      "name": "commonlib",
+      "revision": "ea5d53a6422ac604d8dbfaf245c09775ea8a9445",
+      "repository": "https://github.com/alandtse/CommonLibSSE-NG.git"
+    },
+    "xbyak": {
+      "name": "xbyak",
+      "revision": "bfb01d1187b8d721fa32e9617f04f8b40dcc2ed3",
+      "repository": "https://github.com/herumi/xbyak.git"
+    }
+  },
+  "created_at": 1797179627
+}
