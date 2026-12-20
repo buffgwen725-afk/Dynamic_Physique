@@ -8,7 +8,7 @@ A Skyrim SE/AE/VR mod that decouples **fat** and **muscle** from vanilla `Weight
 - No JContainers or PapyrusUtil dependency.
 - Persistent state stored in the SKSE co-save.
 
-Preview GIF/MP4 clips (body and face at 0.20 score steps) and the release ZIP are attached to the [GitHub release](https://github.com/bellonchristian-cloud/Dynamic_Physique/releases).
+Preview GIF and the release ZIP are attached to the [GitHub release](https://github.com/bellonchristian-cloud/Dynamic_Physique/releases).
 
 ## Requirements
 
@@ -27,7 +27,7 @@ Preview GIF/MP4 clips (body and face at 0.20 score steps) and the release ZIP ar
 
 ## Installation
 
-The release ZIP includes a FOMOD installer for MO2/Vortex. For a manual install, copy the ZIP contents into `Data/`:
+The release ZIP includes a FOMOD installer for MO2/Vortex/Modhold app. For a manual install, copy the ZIP contents into `Data/`:
 
 ```text
 DynamicPhysique.esp
