@@ -8,6 +8,8 @@ A Skyrim SE/AE/VR mod that decouples **fat** and **muscle** from vanilla `Weight
 - No JContainers or PapyrusUtil dependency.
 - Persistent state stored in the SKSE co-save.
 
+Preview GIF/MP4 clips (body and face at 0.20 score steps) and the release ZIP are attached to the [GitHub release](https://github.com/bellonchristian-cloud/Dynamic_Physique/releases).
+
 ## Requirements
 
 - Skyrim SE 1.5.97, AE 1.6.x/1.7.x or VR.
