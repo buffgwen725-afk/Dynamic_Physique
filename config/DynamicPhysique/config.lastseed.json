@@ -191,6 +191,10 @@
           "weight": 0.5
         },
         {
+          "name": "MusclePecs",
+          "weight": 0.45
+        },
+        {
           "name": "ForearmSize",
           "weight": 0.3
         },

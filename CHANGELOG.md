@@ -26,7 +26,8 @@
   - Female fat: Chubby* base plus belly under/front/side fat, waist, hips,
     butt, thighs, calves, arms, shoulders, back and torso size.
   - Female muscle: 3BA Muscle* plus forearms, thigh and calf volume, glutes
-    and back; no breast/chest or pectoral sliders are increased.
+    and back; breast/fat chest sliders are excluded, but muscular pectoral
+    definition (`MusclePecs`) is included.
   - Male fat: HIMBO Regular Guy-style distribution (belly, love handles,
     torso mass/width/depth, back, legs, butt, softer chest) with Chubby as a
     general layer.

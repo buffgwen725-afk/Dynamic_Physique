@@ -518,13 +518,15 @@ namespace DP
             { "BigTorso", 0.30f }
         };
         // Músculo femenino: 3BA Muscle* y zonas que crecen con el entrenamiento
-        // (abdomen, brazos/antebrazos, piernas, pantorrillas, glúteos y espalda).
-        // Sin pecho/pectorales ni sliders de forma que no aumentan con músculo.
+        // (abdomen, pectorales musculares, brazos/antebrazos, piernas,
+        // pantorrillas, glúteos y espalda). Los sliders de pecho graso
+        // (Breasts/Breast*) no se usan; MusclePecs sí es músculo válido.
         a_config.body.female.muscle = {
             { "MuscleAbs", 0.85f },
             { "MuscleMoreAbs_v2", 0.45f },
             { "MuscleArms", 0.90f },
             { "MuscleMoreArms_v2", 0.50f },
+            { "MusclePecs", 0.45f },
             { "ForearmSize", 0.30f },
             { "MuscleLegs", 0.90f },
             { "MuscleMoreLegs_v2", 0.55f },
