@@ -30,7 +30,8 @@
     definition (`MusclePecs`) is included.
   - Male fat: HIMBO Regular Guy-style distribution (belly, love handles,
     torso mass/width/depth, back, legs, butt, softer chest) with Chubby as a
-    general layer.
+    general layer, including `TorsoFlatAbs` and `PecsFlatten` for the soft,
+    covered/undefined look of the fat preset.
   - Male muscle: HIMBO Awaken-style arms, traps, delts, forearms, pecs,
     shoulders, back/serratus, abs, glutes, legs and calves.
 

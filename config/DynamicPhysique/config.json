@@ -350,6 +350,14 @@
         {
           "name": "PecsWidth",
           "weight": 0.12
+        },
+        {
+          "name": "TorsoFlatAbs",
+          "weight": 0.45
+        },
+        {
+          "name": "PecsFlatten",
+          "weight": 0.45
         }
       ],
       "muscle": [

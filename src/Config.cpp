@@ -538,7 +538,8 @@ namespace DP
 
         // Grasa masculina: distribución de cuerpo "regular/dad bod" (barriga,
         // costados, torso, espalda, piernas, glúteos y pecho suave). Chubby se
-        // mantiene como capa general.
+        // mantiene como capa general. TorsoFlatAbs/PecsFlatten dan el aspecto
+        // tapado y sin definir del preset de grasa masculina.
         a_config.body.male.fat = {
             { "Chubby", 0.65f },
             { "TorsoBelly", 0.85f },
@@ -566,7 +567,9 @@ namespace DP
             { "PecsSaggy", 0.25f },
             { "PecsMass", 0.20f },
             { "PecsSize", 0.20f },
-            { "PecsWidth", 0.12f }
+            { "PecsWidth", 0.12f },
+            { "TorsoFlatAbs", 0.45f },
+            { "PecsFlatten", 0.45f }
         };
         // Músculo masculino: HIMBO Muscle + hombros, trapecios, brazos,
         // pectorales, espalda, abdomen, piernas y pantorrillas según el preset
