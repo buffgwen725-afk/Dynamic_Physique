@@ -21,19 +21,22 @@
   Seed's 0–120 hunger scale (29 options; SunHelm variant keeps 33 options).
 - Console `dfm_status` now shows the active provider and, for Last Seed, the
   current hunger stage level.
-- Body slider mappings refined from realistic fat/dad-bod and muscular
-  BodySlide presets:
-  - Female fat: Chubby* base plus belly under/front/side fat, waist, hips,
-    butt, thighs, calves, arms, shoulders, back and torso size.
-  - Female muscle: 3BA Muscle* plus forearms, thigh and calf volume, glutes
-    and back; breast/fat chest sliders are excluded, but muscular pectoral
-    definition (`MusclePecs`) is included.
-  - Male fat: HIMBO Regular Guy-style distribution (belly, love handles,
-    torso mass/width/depth, back, legs, butt, softer chest) with Chubby as a
-    general layer, including `TorsoFlatAbs` and `PecsFlatten` for the soft,
-    covered/undefined look of the fat preset.
-  - Male muscle: HIMBO Awaken-style arms, traps, delts, forearms, pecs,
-    shoulders, back/serratus, abs, glutes, legs and calves.
+- Body slider mappings refined from the client's selected BodySlide presets
+  (`Chubby Belly`, `TRBC2 - Muscle Mother`, `HIMBO PAU Bola V5` and
+  `HIMBO PAU Medium V Shape`):
+  - Female fat: Chubby* base plus waist, belly fat zones, hips, butt,
+    thighs, calves, arms, back and torso size; breast/chest fat sliders
+    excluded.
+  - Female muscle: 3BA Muscle* plus arms/forearms, `MusclePecs`, thighs,
+    calves, glutes and back; breast/fat chest sliders excluded.
+  - Male fat: Chubby + smooth belly, waist enlargement, torso mass/width,
+    back, glutes/sides, leg backs, softer chest and flats
+    (`TorsoFlatAbs`, `PecsFlatten`) for a soft, undefined dad-bod look.
+  - Male muscle: PAU V-shape arms, delts, traps, pecs, chest depth/width,
+    shoulders, back/serratus/obliques, V-line, glutes, legs and calves.
+- Toned down the female mappings for immersion/realism (not "glamazon"):
+  athletic instead of bodybuilder muscle weights, lower glute/leg emphasis,
+  and removed stylized apple/round/fold butt sliders from the fat mapping.
 
 ## 1.0.0 — 2026-12-20
 
