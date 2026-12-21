@@ -27,10 +27,11 @@
   preset's big/small value normalized by category max and scaled to the target
   peak, after filtering disallowed/non-fat or non-muscle sliders.
   - Female fat: Chubby* base plus waist, belly fat zones, hips, butt,
-    thighs, calves, arms, back and torso size; breast/chest fat sliders
-    excluded.
+    thighs, calves, arms, back and torso size, plus realistic breast/chest
+    sliders from the Chubby Belly preset (`Breasts`, `BreastCenterBig`,
+    `BreastGravity2`, `BreastWidth`, `BreastCenter`, `ChestWidth`).
   - Female muscle: 3BA Muscle* plus arms/forearms, `MusclePecs`, thighs,
-    calves, glutes and back; breast/fat chest sliders excluded.
+    calves, glutes and back; fat-chest sliders are not used for muscle.
   - Male fat: Chubby + smooth belly, waist enlargement, torso mass/width,
     back, glutes/sides, leg backs, softer chest and flats
     (`TorsoFlatAbs`, `PecsFlatten`) for a soft, undefined dad-bod look.

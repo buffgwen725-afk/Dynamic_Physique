@@ -188,6 +188,30 @@
         {
           "name": "BellyUnder_v2",
           "weight": 0.04
+        },
+        {
+          "name": "Breasts",
+          "weight": 0.75
+        },
+        {
+          "name": "BreastCenterBig",
+          "weight": 0.75
+        },
+        {
+          "name": "BreastGravity2",
+          "weight": 0.36
+        },
+        {
+          "name": "BreastWidth",
+          "weight": 0.29
+        },
+        {
+          "name": "BreastCenter",
+          "weight": 0.29
+        },
+        {
+          "name": "ChestWidth",
+          "weight": 0.27
         }
       ],
       "muscle": [

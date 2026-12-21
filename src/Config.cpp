@@ -488,7 +488,8 @@ namespace DP
         a_config.body.easingPower = 2.5f;
 
         // Pesos proporcionales al preset "Chubby Belly" (valores max big/small,
-        // normalizados por categoría). Sin pecho graso ni curvas estilizadas.
+        // normalizados por categoría). Incluye pecho graso realista del preset;
+        // sin sliders cosméticos de pezones/areola ni curvas estilizadas.
         a_config.body.female.fat = {
             { "CalfFBThicc_v2", 0.75f },
             { "ChubbyLegs", 0.75f },
@@ -514,7 +515,13 @@ namespace DP
             { "BigTorso", 0.08f },
             { "BellySideDownFat_v2", 0.07f },
             { "BellySideUpFat_v2", 0.06f },
-            { "BellyUnder_v2", 0.04f }
+            { "BellyUnder_v2", 0.04f },
+            { "Breasts", 0.75f },
+            { "BreastCenterBig", 0.75f },
+            { "BreastGravity2", 0.36f },
+            { "BreastWidth", 0.29f },
+            { "BreastCenter", 0.29f },
+            { "ChestWidth", 0.27f }
         };
         // Pesos proporcionales al preset "TRBC2 - Muscle Mother" con escala
         // atlética moderada (evita aspecto glamazon). Sin pecho graso.
