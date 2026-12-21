@@ -61,18 +61,30 @@ namespace
         const auto weight = actorBase ? actorBase->weight : 0.0f;
         const char* sex = actorBase && actorBase->GetSex() == RE::SEX::kMale ? "male" : "female";
 
+        const char* provider = DP::Config::Get().food.provider == DP::FoodProvider::kLastSeed
+                                   ? "lastseed"
+                                   : "sunhelm";
+
         char hungerBuffer[32]{};
         float hunger = 0.0f;
-        if (DP::Food::TryGetSunHelmHunger(hunger)) {
+        if (DP::Food::TryGetHunger(hunger)) {
             std::snprintf(hungerBuffer, sizeof(hungerBuffer), "%.1f", hunger);
         } else {
             std::snprintf(hungerBuffer, sizeof(hungerBuffer), "n/a");
         }
 
-        char buffer[640]{};
+        char levelBuffer[16]{};
+        int hungerLevel = 0;
+        if (DP::Food::TryGetHungerLevel(hungerLevel)) {
+            std::snprintf(levelBuffer, sizeof(levelBuffer), "%d", hungerLevel);
+        } else {
+            std::snprintf(levelBuffer, sizeof(levelBuffer), "n/a");
+        }
+
+        char buffer[700]{};
         std::snprintf(buffer, sizeof(buffer),
-            "DFM status: fat=%.3f muscle=%.3f hunger=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s",
-            state.Fat(), state.Muscle(), hungerBuffer,
+            "DFM status: provider=%s fat=%.3f muscle=%.3f hunger=%s level=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s",
+            provider, state.Fat(), state.Muscle(), hungerBuffer, levelBuffer,
             DP::Food::IsHungryOrWorse() ? "yes" : "no",
             state.BaselineWeight(), weight, sex,
             DP::RaceMenu::Available() ? "ready" : "no-interface");
@@ -147,6 +159,7 @@ namespace
     bool reload(RE::TESObjectREFR*, const char*)
     {
         DP::Config::Load();
+        DP::Food::ResetHungerSample();
         DP::BodyMorphs::Clear();
         DP::FaceMorphs::Clear();
         DP::Tick::MarkBodyDirty();

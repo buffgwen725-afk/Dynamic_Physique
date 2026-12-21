@@ -25,10 +25,17 @@ namespace DP
         std::vector<SliderWeight> muscle;
     };
 
+    enum class FoodProvider
+    {
+        kSunHelm,
+        kLastSeed
+    };
+
     struct FoodTier
     {
         std::string              name;
         float                    points{ 0.0f };
+        std::string              amountGlobal;
         std::vector<std::string> keywords;
         std::vector<std::string> formLists;
     };
@@ -49,6 +56,7 @@ namespace DP
 
     struct FoodSettings
     {
+        FoodProvider                            provider{ FoodProvider::kSunHelm };
         float                                   defaultPoints{ 0.0f };
         float                                   fatLossMinHunger{ 140.0f };
         std::vector<FoodTier>                   tiers;

@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "state": {
+    "fatGainPerPoint": 0.0005,
+    "muscleGainPerTrainingPoint": 0.02,
+    "muscleGainPerFoodPoint": 4e-05,
+    "fatBurnPerTrainingPoint": 0.002,
+    "fatDecayPerDay": 0.01,
+    "muscleDecayPerDay": 0.01,
+    "muscleDecayDelayDays": 2.0,
+    "dailyTrainingCap": 30.0,
+    "fatGainCurve": 1.0,
+    "muscleGainCurve": 1.0
+  },
+  "food": {
+    "provider": "lastseed",
+    "defaultPoints": 0.0,
+    "tiers": [
+      {
+        "name": "minor",
+        "points": 10.0,
+        "amountGlobal": "_Seed_RestoreHungerMinorAmount",
+        "formLists": [
+          "_Seed_Food_RestoreHungerMinor"
+        ]
+      },
+      {
+        "name": "major",
+        "points": 30.0,
+        "amountGlobal": "_Seed_RestoreHungerMajorAmount",
+        "formLists": [
+          "_Seed_Food_RestoreHungerMajor"
+        ]
+      },
+      {
+        "name": "superior",
+        "points": 50.0,
+        "amountGlobal": "_Seed_RestoreHungerSuperiorAmount",
+        "formLists": [
+          "_Seed_Food_RestoreHungerSuperior"
+        ]
+      },
+      {
+        "name": "massive",
+        "points": 70.0,
+        "amountGlobal": "_Seed_RestoreHungerMassiveAmount",
+        "formLists": [
+          "_Seed_Food_RestoreHungerMassive"
+        ]
+      }
+    ],
+    "ignoreKeywords": [],
+    "ignoreFormLists": [],
+    "itemOverrides": {},
+    "fatLossMinHunger": 40.0
+  },
+  "exercise": {
+    "skills": {
+      "OneHanded": 1.0,
+      "TwoHanded": 1.2,
+      "Block": 0.8,
+      "HeavyArmor": 1.0,
+      "LightArmor": 0.7,
+      "Smithing": 0.6,
+      "Archery": 0.8
+    }
+  },
+  "body": {
+    "maxMorph": 1.0,
+    "morphCap": 1.25,
+    "easing": "easeOut",
+    "easingPower": 2.5,
+    "female": {
+      "fat": [
+        {
+          "name": "ChubbyWaist",
+          "weight": 1.0
+        },
+        {
+          "name": "ChubbyLegs",
+          "weight": 0.9
+        },
+        {
+          "name": "ChubbyButt",
+          "weight": 0.85
+        },
+        {
+          "name": "ChubbyArms",
+          "weight": 0.8
+        },
+        {
+          "name": "Belly",
+          "weight": 0.55
+        },
+        {
+          "name": "BigBelly",
+          "weight": 0.25
+        },
+        {
+          "name": "Hips",
+          "weight": 0.35
+        },
+        {
+          "name": "Butt",
+          "weight": 0.3
+        },
+        {
+          "name": "Thighs",
+          "weight": 0.3
+        },
+        {
+          "name": "CalfSize",
+          "weight": 0.15
+        },
+        {
+          "name": "CalfSmooth",
+          "weight": 0.15
+        },
+        {
+          "name": "Breasts",
+          "weight": 0.3
+        },
+        {
+          "name": "BreastGravity2",
+          "weight": 0.15
+        }
+      ],
+      "muscle": [
+        {
+          "name": "MuscleAbs",
+          "weight": 0.8
+        },
+        {
+          "name": "MuscleMoreAbs_v2",
+          "weight": 0.5
+        },
+        {
+          "name": "MuscleArms",
+          "weight": 1.0
+        },
+        {
+          "name": "MuscleMoreArms_v2",
+          "weight": 0.6
+        },
+        {
+          "name": "MuscleLegs",
+          "weight": 0.9
+        },
+        {
+          "name": "MuscleMoreLegs_v2",
+          "weight": 0.55
+        },
+        {
+          "name": "MuscleButt",
+          "weight": 0.6
+        },
+        {
+          "name": "MusclePecs",
+          "weight": 0.5
+        },
+        {
+          "name": "MuscleBack_v2",
+          "weight": 0.7
+        }
+      ]
+    },
+    "male": {
+      "fat": [
+        {
+          "name": "Chubby",
+          "weight": 1.0
+        },
+        {
+          "name": "LegsChubby",
+          "weight": 0.7
+        },
+        {
+          "name": "TorsoBellyChub",
+          "weight": 0.55
+        },
+        {
+          "name": "TorsoBelly",
+          "weight": 0.45
+        },
+        {
+          "name": "TorsoBellyLHandles",
+          "weight": 0.5
+        },
+        {
+          "name": "BellySmooth",
+          "weight": 0.45
+        },
+        {
+          "name": "BellyPot",
+          "weight": 0.3
+        },
+        {
+          "name": "BellyRounder",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoMass",
+          "weight": 0.4
+        },
+        {
+          "name": "TorsoMassSmooth",
+          "weight": 0.3
+        },
+        {
+          "name": "BodyMass",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoLower",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoHipLarge",
+          "weight": 0.25
+        },
+        {
+          "name": "TorsoHipSmooth",
+          "weight": 0.2
+        },
+        {
+          "name": "LegsSize",
+          "weight": 0.25
+        },
+        {
+          "name": "ButtBooty",
+          "weight": 0.35
+        },
+        {
+          "name": "BubbleButt",
+          "weight": 0.25
+        },
+        {
+          "name": "ButtRoundy",
+          "weight": 0.2
+        },
+        {
+          "name": "PecsSaggy",
+          "weight": 0.15
+        }
+      ],
+      "muscle": [
+        {
+          "name": "Muscle",
+          "weight": 0.8
+        },
+        {
+          "name": "PecsMass",
+          "weight": 0.7
+        },
+        {
+          "name": "PecsSize",
+          "weight": 0.5
+        },
+        {
+          "name": "PecsClavicle",
+          "weight": 0.3
+        },
+        {
+          "name": "PecsWidth",
+          "weight": 0.3
+        },
+        {
+          "name": "PecsLower",
+          "weight": 0.25
+        },
+        {
+          "name": "ArmsBiceps",
+          "weight": 0.7
+        },
+        {
+          "name": "ArmsDelts",
+          "weight": 0.5
+        },
+        {
+          "name": "ArmsTrapsMeat",
+          "weight": 0.6
+        },
+        {
+          "name": "ArmsTraps",
+          "weight": 0.3
+        },
+        {
+          "name": "ArmsShoulders",
+          "weight": 0.35
+        },
+        {
+          "name": "ArmsFore",
+          "weight": 0.45
+        },
+        {
+          "name": "TorsoBackDefinition",
+          "weight": 0.6
+        },
+        {
+          "name": "TorsoBackSerratusMid",
+          "weight": 0.35
+        },
+        {
+          "name": "TorsoBackObliques",
+          "weight": 0.35
+        },
+        {
+          "name": "TorsoBackSize",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoVLine",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoFlatAbs",
+          "weight": 0.25
+        },
+        {
+          "name": "TorsoRibsDefinition",
+          "weight": 0.2
+        },
+        {
+          "name": "LegsThigh",
+          "weight": 0.5
+        },
+        {
+          "name": "LegsThighUpperSide",
+          "weight": 0.3
+        },
+        {
+          "name": "LegsGlutes",
+          "weight": 0.35
+        },
+        {
+          "name": "LegsCalfSize",
+          "weight": 0.3
+        },
+        {
+          "name": "LegsCalfWidth",
+          "weight": 0.25
+        }
+      ]
+    }
+  },
+  "face": {
+    "maxDelta": 0.5,
+    "fat": [
+      {
+        "morph": "NoseLongShort",
+        "weight": 0.1
+      },
+      {
+        "morph": "NoseUpDown",
+        "weight": 0.1
+      },
+      {
+        "morph": "JawUpDown",
+        "weight": 0.15
+      },
+      {
+        "morph": "JawNarrowWide",
+        "weight": 0.35
+      },
+      {
+        "morph": "JawForwardBack",
+        "weight": 0.2
+      },
+      {
+        "morph": "CheeksUpDown",
+        "weight": 0.45
+      },
+      {
+        "morph": "CheeksForwardBack",
+        "weight": 0.3
+      },
+      {
+        "morph": "EyesUpDown",
+        "weight": 0.1
+      },
+      {
+        "morph": "EyesInOut",
+        "weight": 0.12
+      },
+      {
+        "morph": "BrowsUpDown",
+        "weight": 0.12
+      },
+      {
+        "morph": "BrowsInOut",
+        "weight": 0.08
+      },
+      {
+        "morph": "BrowsForwardBack",
+        "weight": 0.1
+      },
+      {
+        "morph": "LipsUpDown",
+        "weight": 0.12
+      },
+      {
+        "morph": "LipsInOut",
+        "weight": 0.22
+      },
+      {
+        "morph": "ChinNarrowWide",
+        "weight": 0.3
+      },
+      {
+        "morph": "ChinUpDown",
+        "weight": 0.15
+      },
+      {
+        "morph": "ChinUnderbiteOverbite",
+        "weight": 0.12
+      },
+      {
+        "morph": "EyesForwardBack",
+        "weight": 0.08
+      }
+    ],
+    "extended": [
+      {
+        "morph": "RANs_Weight",
+        "weight": 0.55
+      },
+      {
+        "morph": "CME_CheeksBlow",
+        "weight": 0.55
+      },
+      {
+        "morph": "CME_CheeksWidth",
+        "weight": 0.35
+      },
+      {
+        "morph": "CME_CheeksBoneInOut",
+        "weight": 0.25
+      },
+      {
+        "morph": "CME_JawWidth",
+        "weight": 0.35
+      },
+      {
+        "morph": "CME_JawBackForward",
+        "weight": 0.2
+      },
+      {
+        "morph": "CME_ChinWidth",
+        "weight": 0.3
+      },
+      {
+        "morph": "CME_ChinBackForward",
+        "weight": 0.15
+      },
+      {
+        "morph": "CME_UnderChinSlope",
+        "weight": 0.35
+      },
+      {
+        "morph": "CME_MouthWidth",
+        "weight": 0.15
+      },
+      {
+        "morph": "CME_UpperLipHeight",
+        "weight": 0.2
+      },
+      {
+        "morph": "CME_LowerLipHeight",
+        "weight": 0.2
+      },
+      {
+        "morph": "NSK_CheekShape",
+        "weight": 0.35
+      },
+      {
+        "morph": "NSK_JawShape",
+        "weight": 0.3
+      },
+      {
+        "morph": "NSK_LipThickness",
+        "weight": 0.3
+      },
+      {
+        "morph": "NSK_MouthWidth",
+        "weight": 0.15
+      },
+      {
+        "morph": "EFM_Cheek_Width",
+        "weight": 0.35
+      },
+      {
+        "morph": "EFM_Cheek_Depth",
+        "weight": 0.35
+      },
+      {
+        "morph": "EFM_Cheek_Shape",
+        "weight": 0.35
+      },
+      {
+        "morph": "EFM_Cheek_Height",
+        "weight": 0.15
+      },
+      {
+        "morph": "EFM_Jaw_Width",
+        "weight": 0.3
+      },
+      {
+        "morph": "EFM_Jaw_Shape",
+        "weight": 0.25
+      },
+      {
+        "morph": "EFM_Jaw_Depth",
+        "weight": 0.15
+      },
+      {
+        "morph": "EFM_Jaw_Height",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Chin_Width",
+        "weight": 0.3
+      },
+      {
+        "morph": "EFM_Chin_Shape",
+        "weight": 0.25
+      },
+      {
+        "morph": "EFM_Chin_Depth",
+        "weight": 0.15
+      },
+      {
+        "morph": "EFM_Chin_Height",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Lip_Upper_Thickness",
+        "weight": 0.3
+      },
+      {
+        "morph": "EFM_Lip_Lower_Thickness",
+        "weight": 0.3
+      },
+      {
+        "morph": "EFM_Lip_Width",
+        "weight": 0.15
+      },
+      {
+        "morph": "EFM_Face_Depth",
+        "weight": 0.2
+      },
+      {
+        "morph": "EFM_Face_Height",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Nose_Width",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Nose_Tip_Width",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Nose_Wing_Width",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Brow_Thickness",
+        "weight": 0.1
+      },
+      {
+        "morph": "EFM_Brow_Height",
+        "weight": 0.08
+      }
+    ]
+  },
+  "timing": {
+    "bodyDebounceMs": 250,
+    "faceThreshold": 0.01,
+    "faceMinHours": 12.0,
+    "tickSeconds": 0.25
+  },
+  "compat": {
+    "pumpingIronPlugin": "PumpingIron.esp",
+    "restoreWeightAfterSleep": true,
+    "obeyRaceMenuOpen": true,
+    "logMissingMorphs": false
+  }
+}

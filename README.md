@@ -2,16 +2,16 @@
 
 **Dynamic Physique** lets your Skyrim character gain and lose fat and muscle separately from the vanilla `Weight` slider. Your body changes smoothly through RaceMenu/OBody body morphs, and your face changes too as your fat level rises — while muscle only affects your body.
 
-The mod works only on the player character and is designed to fit naturally into normal play: eat to survive, overeat to gain fat, train to build muscle, and stay hungry to burn fat.
+The mod works only on the player character and is designed to fit naturally into normal play: eat to survive, overeat to gain fat, train to build muscle, and stay hungry to burn fat. It supports **Last Seed** (recommended for a more realistic range) or **SunHelm**, chosen during installation.
 
 Preview GIFs and the release download are available on the [GitHub releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 
 ## What it does
 
 - **Fat and muscle are separate.** You can be lean and muscular, chubby and weak, or anything in between.
-- **Food matters.** Fat only increases from food eaten **beyond your current SunHelm hunger**. Eating just enough to satisfy your hunger does not make you fat; overeating or eating while full does.
-- **Bigger meals add more fat.** Light meals (40 points), medium meals/soups (75 points) and heavy meals (125 points) give different amounts. Unrecognised food gives nothing by default.
-- **Fat loss requires hunger.** Daily fat loss and training fat burn only happen when SunHelm shows you are **Hungry, Ravenous or Starving** (hunger 140 or higher). While fed or satisfied, your fat will not go down.
+- **Food matters.** Fat only increases from food eaten **beyond your current hunger**. Eating just enough to satisfy your hunger does not make you fat; overeating or eating while full does.
+- **Bigger meals add more fat.** With Last Seed, the mod automatically uses Last Seed's own hunger restore values (light 10, medium 30, filling 50, hearty 70). With SunHelm, light/medium/heavy/soup foods give 40/75/125/75 points. Unrecognised food gives nothing by default.
+- **Fat loss requires hunger.** Daily fat loss and training fat burn only happen while you are hungry or worse. With Last Seed that means the **Hungry** stage or later; with SunHelm it means hunger 140 or higher. While fed or satisfied, your fat will not go down.
 - **Training builds muscle.** Raising One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery increases muscle. If you are hungry, training also burns a little fat.
 - **Muscle fades without training.** After a couple of days without training, muscle slowly decreases.
 - **Body changes match the sliders you expect.** Fat mainly uses the `Chubby*` sliders (including arms, legs, waist, butt and belly support); muscle uses the `Muscle*` sliders on 3BA and HIMBO.
@@ -24,7 +24,9 @@ Preview GIFs and the release download are available on the [GitHub releases page
 - Skyrim SE 1.5.97, Skyrim AE 1.6.x/1.7.x, or Skyrim VR.
 - [SKSE64](https://skse.silverlock.org/) and Address Library for SKSE Plugins (or VR Address Library).
 - [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19281) with body morphs enabled (`bEnableBodyMorph=1`, additive mode `iBodyMorphMode=0`).
-- **SunHelm** — used for food detection and hunger. The food and fat-loss logic is built around SunHelm.
+- **One supported food/hunger mod** (chosen in the FOMOD installer):
+  - **Last Seed** — recommended. Works with Last Seed 5.3 (base) and Last Seed 2026 1.4.x, regular or ESL build.
+  - **SunHelm** — the original setup.
 - **UIHOLD - Mod settings** or **SkyUI + MCM Helper** to open the in-game settings menu.
 - A supported body with morphs built in BodySlide (**Build Morphs**):
   - 3BA/CBBE for female characters.
@@ -36,18 +38,18 @@ Preview GIFs and the release download are available on the [GitHub releases page
 ## Installation
 
 1. Download `DynamicPhysique-1.0.0.zip` from the [release page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
-2. Install it with your mod manager (MO2, Vortex or Modhold). The FOMOD installer will guide you.
+2. Install it with your mod manager (MO2, Vortex or Modhold). The FOMOD installer will ask whether you use **Last Seed** or **SunHelm** and install the matching configuration.
 3. Make sure `DynamicPhysique.esp` is enabled.
 4. Load your save and wait a few seconds for the mod to initialise.
 
-For a manual install, copy the contents of the ZIP into your `Data` folder (`DynamicPhysique.esp`, `SKSE/Plugins/DynamicPhysique*` and `MCM/Config/DynamicPhysique/*`).
+For a manual install, copy `DynamicPhysique.esp`, `SKSE/Plugins/DynamicPhysique.dll`, `SKSE/Plugins/DynamicPhysique/config.schema.json`, the docs and licenses into `Data/`, then copy the contents of `variants/lastseed/` (or `variants/sunhelm/`) into `Data/`. That adds the chosen `SKSE/Plugins/DynamicPhysique/config.json` and the matching `MCM/Config/DynamicPhysique/` files.
 
 ## In-game settings (MCM)
 
 Open the settings from **UIHOLD → Mod configuration → Dynamic Physique**, or from **SkyUI → Mod Configuration → Dynamic Physique** if you use SkyUI + MCM Helper. The menu is in English and has five pages:
 
 - **Progression** — how quickly fat and muscle change, training burn, daily training limit, how much each skill contributes, body size limits and decay.
-- **Food** — how many points light, medium, heavy and soup foods give, what unrecognised food gives, and the minimum hunger needed for fat loss.
+- **Food** — how food affects fat and the hunger needed for fat loss. With SunHelm you can set each food tier; with Last Seed the food restore amounts come directly from Last Seed and the page only shows default food points and the minimum hunger for fat loss (40 = Hungry by default).
 - **Face** — how strongly fat changes your face, how often face updates are applied, and how large a change is needed before updating.
 - **Timing** — small performance settings for body updates and how often the mod checks for changes.
 - **Compatibility** — restore Weight after sleeping with Pumping Iron, pause body/face updates while RaceMenu is open, and enable extra logging for missing face morphs.
@@ -56,9 +58,9 @@ Changes are saved in `MCM/Settings/DynamicPhysique.ini` and override the default
 
 ## Tips for playing
 
-- **Want to gain weight?** Eat heavy meals while your SunHelm hunger is already low, or keep eating while full.
+- **Want to gain weight?** Eat larger meals while your hunger is already low, or keep eating while full.
 - **Want to stay lean?** Eat only until your hunger is satisfied. Fat will not rise from covering hunger alone.
-- **Want to lose fat?** Let your SunHelm hunger reach the Hungry stage (140+) and then train or simply let time pass.
+- **Want to lose fat?** With Last Seed, let your hunger reach **Hungry** or worse and then train or let time pass. With SunHelm, reach hunger 140+.
 - **Want muscle?** Use combat skills and smithing; training only burns fat when you are hungry.
 - **Want a smaller change?** Lower the gain sliders on the Progression page and the maximum face delta on the Face page.
 - **Want a bigger change?** Raise `Max body morph` and `Body morph cap` on Progression, and `Maximum face delta` on Face.
@@ -73,17 +75,19 @@ Changes are saved in `MCM/Settings/DynamicPhysique.ini` and override the default
 ## Troubleshooting
 
 - **The MCM menu does not appear:** make sure `DynamicPhysique.esp` is enabled and that you have UIHOLD or SkyUI + MCM Helper installed.
-- **Fat is not increasing from food:** check that SunHelm is active and that you are eating more than your current hunger. Unrecognised foods give 0 points unless you change `Default food points` in the Food page.
-- **Fat is not decreasing:** fat loss only works while SunHelm hunger is at or above the minimum hunger setting (140 by default).
+- **Fat is not increasing from food:** check that your chosen survival mod (Last Seed or SunHelm) is active and that you are eating more than your current hunger. Unrecognised foods give 0 points unless you change `Default food points` on the Food page. You can run `dfm_status` in the console to see which provider is active and your current hunger.
+- **Fat is not decreasing:** fat loss only works while your hunger is at or above the minimum for fat loss (Last Seed: 40 = Hungry; SunHelm: 140 by default).
 - **The face changes too much or too little:** adjust `Maximum face delta` on the Face page.
 - **The body does not change:** confirm your body has BodySlide morphs built and RaceMenu body morphs are enabled.
+- **The wrong survival mod was selected during installation:** reinstall the ZIP with your mod manager and choose the other option. If their files were overwritten, delete `MCM/Settings/DynamicPhysique.ini` before reinstalling so the new defaults are used.
 - **Logs:** if you need to report a problem, the log is at `Documents/My Games/Skyrim Special Edition/SKSE/Dynamic_Physique.log`.
 
 ## Compatibility and limitations
 
 - Supports female 3BA/CBBE and male HIMBO body morphs by default. Other body variants can be configured by editing the JSON, though most players will not need to.
 - Face changes use face morph sliders (vanilla, RaceMenu, ECE and EFM). Sculpt edits and custom geometry are not changed.
-- SunHelm is required for the intended food and hunger behaviour. Without it, food gives no fat unless configured, and fat loss is always allowed.
+- Last Seed 5.3 and Last Seed 2026 1.4.x (regular and ESL) use the same hunger, food restore values and food lists; Dynamic Physique reads them directly from Last Seed.
+- SunHelm is supported as an alternative. Without the chosen survival mod active, food gives no fat unless configured, and fat loss is always allowed.
 - Survival Mode food/hunger is not used.
 - The mod affects the player only; NPCs are not changed.
 - The in-game menu requires UIHOLD or SkyUI + MCM Helper.

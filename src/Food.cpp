@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <string>
 #include <unordered_set>
 
@@ -21,14 +22,34 @@ namespace
 {
     std::unordered_set<std::string> g_missingKeywords;
     std::unordered_set<std::string> g_missingFormLists;
+
     bool g_sunHelmChecked{ false };
     bool g_sunHelmLoaded{ false };
+    bool g_sunHelmLookupDone{ false };
+    RE::TESGlobal* g_sunHelmHungerGlobal{ nullptr };
+    RE::TESQuest* g_sunHelmHungerQuest{ nullptr };
+    int g_sunHelmLastActiveState{ -1 };
 
-    bool g_hungerLookupDone{ false };
-    RE::TESGlobal* g_hungerGlobal{ nullptr };
-    RE::TESQuest* g_hungerQuest{ nullptr };
+    struct LastSeedState
+    {
+        bool           loadedChecked{ false };
+        bool           loaded{ false };
+        bool           resolved{ false };
+        RE::TESGlobal* running{ nullptr };
+        RE::TESGlobal* hunger{ nullptr };
+        RE::TESGlobal* hungerLevel{ nullptr };
+        RE::TESGlobal* hungerMax{ nullptr };
+        RE::TESGlobal* hungerEnabled{ nullptr };
+    };
+    LastSeedState g_lastSeed;
+    int g_lastSeedLastActiveState{ -1 };
+
     float g_hungerSample{ -1.0f };
-    int g_lastHungerActiveState{ -1 };
+
+    bool isLastSeedProvider()
+    {
+        return DP::Config::Get().food.provider == DP::FoodProvider::kLastSeed;
+    }
 
     bool sunHelmLoaded()
     {
@@ -43,6 +64,21 @@ namespace
             }
         }
         return g_sunHelmLoaded;
+    }
+
+    bool lastSeedLoaded()
+    {
+        if (!g_lastSeed.loadedChecked) {
+            g_lastSeed.loadedChecked = true;
+            auto* data = RE::TESDataHandler::GetSingleton();
+            g_lastSeed.loaded = data && data->LookupLoadedModByName("LastSeed.esp") != nullptr;
+            if (!g_lastSeed.loaded) {
+                SKSE::log::warn(
+                    "Food: LastSeed.esp no detectado; los tiers de Last Seed no resolverán. "
+                    "Instala Last Seed o usa la variante SunHelm en el FOMOD.");
+            }
+        }
+        return g_lastSeed.loaded;
     }
 
     RE::BGSKeyword* resolveKeyword(const std::string& a_spec)
@@ -132,6 +168,38 @@ namespace
         return false;
     }
 
+    bool listHasAnyForms(const RE::BGSListForm* a_list)
+    {
+        if (!a_list) {
+            return false;
+        }
+        if (a_list->forms.size() > 0) {
+            return true;
+        }
+        return a_list->scriptAddedTempForms && a_list->scriptAddedTempForms->size() > 0;
+    }
+
+    // Last Seed copy sus listas base (BASE) a las listas de runtime al
+    // arrancar. Antes de que eso ocurra las listas de runtime están vacías,
+    // así que se consulta la lista BASE como respaldo. Si la lista de
+    // runtime ya tiene contenido, se usa solo esa para respetar reclasificaciones.
+    bool lastSeedFormListHas(const std::string& a_spec, RE::TESForm* a_form)
+    {
+        auto* runtime = resolveFormList(a_spec);
+        if (runtime && runtime->HasForm(a_form)) {
+            return true;
+        }
+        if (runtime && listHasAnyForms(runtime)) {
+            return false;
+        }
+
+        const auto baseSpec = a_spec + "BASE";
+        if (auto* base = resolveFormList(baseSpec)) {
+            return base->HasForm(a_form);
+        }
+        return false;
+    }
+
     bool isIgnored(RE::TESForm* a_form, const DP::FoodSettings& a_settings)
     {
         for (const auto& spec : a_settings.ignoreKeywords) {
@@ -140,8 +208,12 @@ namespace
             }
         }
         for (const auto& spec : a_settings.ignoreFormLists) {
-            auto* list = resolveFormList(spec);
-            if (list && list->HasForm(a_form)) {
+            if (isLastSeedProvider()) {
+                if (lastSeedFormListHas(spec, a_form)) {
+                    return true;
+                }
+            } else if (auto* formList = resolveFormList(spec);
+                       formList && formList->HasForm(a_form)) {
                 return true;
             }
         }
@@ -154,28 +226,81 @@ namespace
             return false;
         }
         if (auto* alchemy = a_form->As<RE::AlchemyItem>()) {
-            return alchemy->IsFood();
+            if (alchemy->IsFood()) {
+                return true;
+            }
         }
         if (auto* ingredient = a_form->As<RE::IngredientItem>()) {
-            return ingredient->IsFood();
+            if (ingredient->IsFood()) {
+                return true;
+            }
         }
         return false;
     }
 
-    void resolveHungerForms()
+    bool lastSeedListedFood(RE::TESForm* a_form)
     {
-        if (g_hungerLookupDone) {
+        // Last Seed only classifies potions (AlchemyItem) as food.
+        if (!a_form || !a_form->As<RE::AlchemyItem>()) {
+            return false;
+        }
+        const auto& config = DP::Config::Get().food;
+        for (const auto& tier : config.tiers) {
+            for (const auto& spec : tier.formLists) {
+                if (lastSeedFormListHas(spec, a_form)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool tierMatches(RE::TESForm* a_form, const DP::FoodTier& a_tier)
+    {
+        for (const auto& keywordSpec : a_tier.keywords) {
+            if (hasKeyword(a_form, resolveKeyword(keywordSpec))) {
+                return true;
+            }
+        }
+        for (const auto& formListSpec : a_tier.formLists) {
+            if (isLastSeedProvider()) {
+                if (lastSeedFormListHas(formListSpec, a_form)) {
+                    return true;
+                }
+            } else {
+                if (auto* formList = resolveFormList(formListSpec);
+                    formList && formList->HasForm(a_form)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    float tierPoints(const DP::FoodTier& a_tier)
+    {
+        if (isLastSeedProvider() && !a_tier.amountGlobal.empty()) {
+            if (auto* amount = RE::TESForm::LookupByEditorID<RE::TESGlobal>(a_tier.amountGlobal)) {
+                return (std::max)(0.0f, amount->value);
+            }
+        }
+        return a_tier.points;
+    }
+
+    void resolveSunHelmHungerForms()
+    {
+        if (g_sunHelmLookupDone) {
             return;
         }
         if (!RE::TESDataHandler::GetSingleton()) {
             return;
         }
-        g_hungerLookupDone = true;
+        g_sunHelmLookupDone = true;
 
-        g_hungerGlobal = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_SHCurrentHungerLevel");
-        g_hungerQuest = RE::TESForm::LookupByEditorID<RE::TESQuest>("_SHHungerQuest");
+        g_sunHelmHungerGlobal = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_SHCurrentHungerLevel");
+        g_sunHelmHungerQuest = RE::TESForm::LookupByEditorID<RE::TESQuest>("_SHHungerQuest");
 
-        if (!g_hungerGlobal || !g_hungerQuest) {
+        if (!g_sunHelmHungerGlobal || !g_sunHelmHungerQuest) {
             if (sunHelmLoaded()) {
                 SKSE::log::warn(
                     "Food: SunHelm cargado pero faltan '_SHCurrentHungerLevel' o '_SHHungerQuest'; "
@@ -184,25 +309,99 @@ namespace
         }
     }
 
-    bool readActiveHunger(float& a_out)
+    void resolveLastSeedForms()
     {
-        resolveHungerForms();
-        if (!g_hungerGlobal || !g_hungerQuest || !g_hungerQuest->IsRunning()) {
-            if (g_lastHungerActiveState != 0) {
-                g_lastHungerActiveState = 0;
-                if (g_hungerGlobal && g_hungerQuest) {
+        if (g_lastSeed.resolved) {
+            return;
+        }
+        if (!RE::TESDataHandler::GetSingleton()) {
+            return;
+        }
+        g_lastSeed.resolved = true;
+        if (!lastSeedLoaded()) {
+            return;
+        }
+
+        g_lastSeed.running = RE::TESForm::LookupByEditorID<RE::TESGlobal>("LastSeedRunning");
+        g_lastSeed.hunger = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_Seed_AttributeHunger");
+        g_lastSeed.hungerLevel = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_Seed_HungerLevel");
+        g_lastSeed.hungerMax = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_Seed_AttributeHungerMax");
+        g_lastSeed.hungerEnabled = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_Seed_Setting_SystemEnabled_Hunger");
+
+        if (!g_lastSeed.running || !g_lastSeed.hunger) {
+            SKSE::log::warn(
+                "Food: Last Seed cargado pero faltan 'LastSeedRunning' o '_Seed_AttributeHunger'; "
+                "el hambre no se podrá descontar");
+        }
+    }
+
+    bool lastSeedHungerActive()
+    {
+        resolveLastSeedForms();
+        if (!g_lastSeed.running || !g_lastSeed.hunger) {
+            return false;
+        }
+        if (static_cast<int>(std::lround(g_lastSeed.running->value)) != 2) {
+            return false;
+        }
+        if (g_lastSeed.hungerEnabled &&
+            static_cast<int>(std::lround(g_lastSeed.hungerEnabled->value)) != 2) {
+            return false;
+        }
+        return true;
+    }
+
+    bool readSunHelmHunger(float& a_out)
+    {
+        resolveSunHelmHungerForms();
+        if (!g_sunHelmHungerGlobal || !g_sunHelmHungerQuest || !g_sunHelmHungerQuest->IsRunning()) {
+            if (g_sunHelmLastActiveState != 0) {
+                g_sunHelmLastActiveState = 0;
+                if (g_sunHelmHungerGlobal && g_sunHelmHungerQuest) {
                     SKSE::log::info("Food: hambre de SunHelm inactiva");
                 }
             }
             return false;
         }
 
-        a_out = (std::max)(0.0f, g_hungerGlobal->value);
-        if (g_lastHungerActiveState != 1) {
-            g_lastHungerActiveState = 1;
-            SKSE::log::info("Food: hambre de SunHelm activa");
+        a_out = (std::max)(0.0f, g_sunHelmHungerGlobal->value);
+        if (g_sunHelmLastActiveState != 1) {
+            g_sunHelmLastActiveState = 1;
+            SKSE::log::info("Food: hambre de SunHelm activa (escala 0-1000)");
         }
         return true;
+    }
+
+    bool readLastSeedHunger(float& a_out)
+    {
+        resolveLastSeedForms();
+        if (!lastSeedHungerActive()) {
+            if (g_lastSeedLastActiveState != 0) {
+                g_lastSeedLastActiveState = 0;
+                if (g_lastSeed.loaded) {
+                    SKSE::log::info("Food: hambre de Last Seed inactiva");
+                }
+            }
+            return false;
+        }
+
+        a_out = (std::max)(0.0f, g_lastSeed.hunger->value);
+        if (g_lastSeed.hungerMax) {
+            a_out = (std::min)(a_out, (std::max)(1.0f, g_lastSeed.hungerMax->value));
+        }
+        if (g_lastSeedLastActiveState != 1) {
+            g_lastSeedLastActiveState = 1;
+            SKSE::log::info("Food: hambre de Last Seed activa (escala 0-120)");
+        }
+        return true;
+    }
+
+    bool readActiveHunger(float& a_out)
+    {
+        if (isLastSeedProvider()) {
+            return readLastSeedHunger(a_out);
+        }
+        return readSunHelmHunger(a_out);
     }
 }
 
@@ -210,18 +409,28 @@ namespace DP::Food
 {
     bool IsFood(RE::TESForm* a_form)
     {
-        return isFoodForm(a_form);
+        if (isFoodForm(a_form)) {
+            return true;
+        }
+        return isLastSeedProvider() && lastSeedListedFood(a_form);
     }
 
     float PointsFor(RE::TESForm* a_form)
     {
-        if (!isFoodForm(a_form)) {
+        if (!IsFood(a_form)) {
             return 0.0f;
         }
 
-        sunHelmLoaded();
-
         const auto& config = Config::Get().food;
+        if (isLastSeedProvider()) {
+            resolveLastSeedForms();
+            if (!lastSeedLoaded()) {
+                return 0.0f;
+            }
+        } else {
+            sunHelmLoaded();
+        }
+
         if (isIgnored(a_form, config)) {
             return 0.0f;
         }
@@ -235,16 +444,8 @@ namespace DP::Food
 
         float points = 0.0f;
         for (const auto& tier : config.tiers) {
-            for (const auto& keywordSpec : tier.keywords) {
-                if (hasKeyword(a_form, resolveKeyword(keywordSpec))) {
-                    points = (std::max)(points, tier.points);
-                }
-            }
-            for (const auto& formListSpec : tier.formLists) {
-                auto* formList = resolveFormList(formListSpec);
-                if (formList && formList->HasForm(a_form)) {
-                    points = (std::max)(points, tier.points);
-                }
+            if (tierMatches(a_form, tier)) {
+                points = (std::max)(points, tierPoints(tier));
             }
         }
 
@@ -274,9 +475,9 @@ namespace DP::Food
         }
 
         // El evento TESEquipEvent puede llegar antes o después de que el
-        // script OnObjectEquipped de SunHelm reste el hambre. La última
-        // muestra por frame es el valor previo a la comida; si el global ya
-        // bajó, el máximo recupera el hambre que había antes de comer.
+        // script OnObjectEquipped del mod de supervivencia reste el hambre.
+        // La última muestra por frame es el valor previo a la comida; si el
+        // global ya bajó, el máximo recupera el hambre que había antes de comer.
         auto hungerBefore = current;
         if (g_hungerSample >= 0.0f) {
             hungerBefore = (std::max)(hungerBefore, g_hungerSample);
@@ -284,7 +485,7 @@ namespace DP::Food
 
         const auto excess = (std::max)(0.0f, a_points - hungerBefore);
         // Aproxima el hambre restante para que dos comidas muy seguidas no
-        // cuenten contra el mismo hambre si SunHelm aún no actualizó el global.
+        // cuenten contra el mismo hambre si el mod aún no actualizó el global.
         g_hungerSample = (std::max)(0.0f, hungerBefore - a_points);
         return excess;
     }
@@ -303,8 +504,17 @@ namespace DP::Food
         g_hungerSample = -1.0f;
     }
 
-    bool TryGetSunHelmHunger(float& a_out)
+    bool TryGetHunger(float& a_out)
     {
         return readActiveHunger(a_out);
+    }
+
+    bool TryGetHungerLevel(int& a_out)
+    {
+        if (!isLastSeedProvider() || !lastSeedHungerActive() || !g_lastSeed.hungerLevel) {
+            return false;
+        }
+        a_out = static_cast<int>(std::lround(g_lastSeed.hungerLevel->value));
+        return true;
     }
 }

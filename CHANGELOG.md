@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Added **Last Seed** support as the recommended survival provider (safe to
+  combine with SunHelm as an alternative):
+  - Works with Last Seed 5.3 base and Last Seed 2026 1.4.x, both regular and
+    ESL builds, using EditorID lookups for food lists and hunger globals.
+  - Food points follow Last Seed's restore amounts automatically (minor 10,
+    major 30, superior 50, massive 70), including runtime changes to Last
+    Seed's restore-amount settings.
+  - Uses `_Seed_AttributeHunger` / `_Seed_HungerLevel` for hunger, with fat
+    loss starting at Hungry (`fatLossMinHunger=40` in the Last Seed variant).
+  - Falls back to Last Seed's `*BASE` food lists before Last Seed populates
+    its runtime lists.
+- FOMOD installer now asks whether to install the **Last Seed** (recommended)
+  or **SunHelm** configuration; package variants are stored under
+  `variants/lastseed/` and `variants/sunhelm/`.
+- Separate English MCM configuration for Last Seed: the Food page reads food
+  restore amounts from Last Seed and sets the fat-loss threshold in Last
+  Seed's 0–120 hunger scale (29 options; SunHelm variant keeps 33 options).
+- Console `dfm_status` now shows the active provider and, for Last Seed, the
+  current hunger stage level.
+
 ## 1.0.0 — 2026-12-20
 
 First public release of Dynamic Physique.

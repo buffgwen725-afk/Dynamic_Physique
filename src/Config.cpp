@@ -371,6 +371,7 @@ namespace
             DP::FoodTier tier;
             readString(item, "food", "name", tier.name);
             readNumber(item, "food", "points", tier.points);
+            readString(item, "food", "amountGlobal", tier.amountGlobal);
             if (tier.name.empty() || tier.points <= 0.0f) {
                 continue;
             }
@@ -449,13 +450,14 @@ namespace DP
 
         a_config.state = StateSettings{};
 
+        a_config.food.provider = FoodProvider::kSunHelm;
         a_config.food.defaultPoints = 0.0f;
         a_config.food.fatLossMinHunger = 140.0f;
         a_config.food.tiers = {
-            { "light", 40.0f, { "_SH_LightFoodKeyword" }, { "_SHFoodLightList" } },
-            { "medium", 75.0f, { "_SH_MediumFoodKeyword" }, { "_SHFoodMediumList" } },
-            { "heavy", 125.0f, { "_SH_HeavyFoodKeyword" }, { "_SHFoodHeavyList" } },
-            { "soup", 75.0f, { "_SH_SoupKeyword" }, { "_SHSoupList" } }
+            { "light", 40.0f, "", { "_SH_LightFoodKeyword" }, { "_SHFoodLightList" } },
+            { "medium", 75.0f, "", { "_SH_MediumFoodKeyword" }, { "_SHFoodMediumList" } },
+            { "heavy", 125.0f, "", { "_SH_HeavyFoodKeyword" }, { "_SHFoodHeavyList" } },
+            { "soup", 75.0f, "", { "_SH_SoupKeyword" }, { "_SHSoupList" } }
         };
         a_config.food.ignoreKeywords = {
             "_SH_DrinkKeyword",
@@ -702,6 +704,16 @@ namespace DP
 
         if (root.contains("food") && root.at("food").is_object()) {
             const auto& food = root.at("food");
+            if (food.contains("provider") && food.at("provider").is_string()) {
+                const auto provider = food.at("provider").get<std::string>();
+                if (provider == "lastseed" || provider == "last_seed" || provider == "LastSeed") {
+                    loaded.food.provider = FoodProvider::kLastSeed;
+                } else if (provider == "sunhelm" || provider == "SunHelm") {
+                    loaded.food.provider = FoodProvider::kSunHelm;
+                } else {
+                    SKSE::log::warn("Config: food.provider desconocido '{}'; se usa sunhelm", provider);
+                }
+            }
             readNumber(food, "food", "defaultPoints", loaded.food.defaultPoints);
             readNumber(food, "food", "fatLossMinHunger", loaded.food.fatLossMinHunger);
             clampValue(loaded.food.defaultPoints, 0.0f, 5000.0f);
@@ -799,7 +811,8 @@ namespace DP
             readBool(compat, "compat", "logMissingMorphs", loaded.compat.logMissingMorphs);
         }
 
-        SKSE::log::info("Config: cargado {}", path.string());
+        SKSE::log::info("Config: cargado {} (provider={})", path.string(),
+            loaded.food.provider == FoodProvider::kLastSeed ? "lastseed" : "sunhelm");
         SKSE::log::info("Config: body female {}+{} sliders, male {}+{} sliders; face {}+{}",
             loaded.body.female.fat.size(), loaded.body.female.muscle.size(),
             loaded.body.male.fat.size(), loaded.body.male.muscle.size(),

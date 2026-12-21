@@ -13,6 +13,7 @@
     "muscleGainCurve": 1.0
   },
   "food": {
+    "provider": "sunhelm",
     "defaultPoints": 0.0,
     "tiers": [
       {

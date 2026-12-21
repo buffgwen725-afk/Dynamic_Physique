@@ -3,29 +3,43 @@
         xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
   <moduleName>Dynamic Physique</moduleName>
 
-  <installSteps>
-    <installStep name="Dynamic Physique">
+  <requiredInstallFiles>
+    <file source="DynamicPhysique.esp" destination="DynamicPhysique.esp" />
+    <file source="SKSE/Plugins/DynamicPhysique.dll" destination="SKSE/Plugins/DynamicPhysique.dll" />
+    <file source="SKSE/Plugins/DynamicPhysique/config.schema.json" destination="SKSE/Plugins/DynamicPhysique/config.schema.json" />
+    <file source="README.md" destination="README.md" />
+    <file source="CHANGELOG.md" destination="CHANGELOG.md" />
+    <file source="LICENSE" destination="LICENSE" />
+    <file source="NOTICE.md" destination="NOTICE.md" />
+    <file source="licenses/CommonLibSSE-NG-COPYING.txt" destination="licenses/CommonLibSSE-NG-COPYING.txt" />
+    <file source="licenses/CommonLibSSE-NG-EXCEPTIONS.md" destination="licenses/CommonLibSSE-NG-EXCEPTIONS.md" />
+  </requiredInstallFiles>
+
+  <installSteps order="Explicit">
+    <installStep name="Survival mod">
       <optionalFileGroups>
-        <group name="Installation" type="SelectExactlyOne">
-          <plugins>
-            <plugin name="Install Dynamic Physique">
-              <description>Installs the DLL, configuration, MCM and lightweight ESL quest for UIHOLD or SkyUI + MCM Helper.</description>
+        <group name="Which food and hunger mod will you use with Dynamic Physique?" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Last Seed (Recommended)">
+              <description>Uses Last Seed food restore amounts and hunger. Works with Last Seed 5.3 base and Last Seed 2026 1.4.x (regular or ESL).</description>
               <files>
-                <file source="DynamicPhysique.esp" destination="DynamicPhysique.esp" />
-                <file source="SKSE/Plugins/DynamicPhysique.dll" destination="SKSE/Plugins/DynamicPhysique.dll" />
-                <file source="SKSE/Plugins/DynamicPhysique/config.json" destination="SKSE/Plugins/DynamicPhysique/config.json" />
-                <file source="SKSE/Plugins/DynamicPhysique/config.schema.json" destination="SKSE/Plugins/DynamicPhysique/config.schema.json" />
-                <file source="MCM/Config/DynamicPhysique/config.json" destination="MCM/Config/DynamicPhysique/config.json" />
-                <file source="MCM/Config/DynamicPhysique/settings.ini" destination="MCM/Config/DynamicPhysique/settings.ini" />
-                <file source="README.md" destination="README.md" />
-                <file source="CHANGELOG.md" destination="CHANGELOG.md" />
-                <file source="LICENSE" destination="LICENSE" />
-                <file source="NOTICE.md" destination="NOTICE.md" />
-                <file source="licenses/CommonLibSSE-NG-COPYING.txt" destination="licenses/CommonLibSSE-NG-COPYING.txt" />
-                <file source="licenses/CommonLibSSE-NG-EXCEPTIONS.md" destination="licenses/CommonLibSSE-NG-EXCEPTIONS.md" />
+                <file source="variants/lastseed/SKSE/Plugins/DynamicPhysique/config.json" destination="SKSE/Plugins/DynamicPhysique/config.json" />
+                <file source="variants/lastseed/MCM/Config/DynamicPhysique/config.json" destination="MCM/Config/DynamicPhysique/config.json" />
+                <file source="variants/lastseed/MCM/Config/DynamicPhysique/settings.ini" destination="MCM/Config/DynamicPhysique/settings.ini" />
               </files>
               <typeDescriptor>
                 <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="SunHelm">
+              <description>Uses SunHelm food tiers and hunger (the original Dynamic Physique setup).</description>
+              <files>
+                <file source="variants/sunhelm/SKSE/Plugins/DynamicPhysique/config.json" destination="SKSE/Plugins/DynamicPhysique/config.json" />
+                <file source="variants/sunhelm/MCM/Config/DynamicPhysique/config.json" destination="MCM/Config/DynamicPhysique/config.json" />
+                <file source="variants/sunhelm/MCM/Config/DynamicPhysique/settings.ini" destination="MCM/Config/DynamicPhysique/settings.ini" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
               </typeDescriptor>
             </plugin>
           </plugins>
