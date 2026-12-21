@@ -487,82 +487,128 @@ namespace DP
         a_config.body.easing = "easeOut";
         a_config.body.easingPower = 2.5f;
 
-        // Grasa: sliders Chubby como base + apoyo para barriga/cadera/pecho.
+        // Grasa femenina: Chubby* como base y distribución realista del
+        // preset "kinda realistic" (cintura, barriga, caderas, piernas, brazos
+        // y espalda). Sin sliders de pecho.
         a_config.body.female.fat = {
             { "ChubbyWaist", 1.00f },
-            { "ChubbyLegs", 0.90f },
+            { "ChubbyLegs", 0.95f },
             { "ChubbyButt", 0.85f },
-            { "ChubbyArms", 0.80f },
-            { "Belly", 0.55f },
+            { "ChubbyArms", 0.85f },
+            { "Belly", 0.60f },
             { "BigBelly", 0.25f },
-            { "Hips", 0.35f },
-            { "Butt", 0.30f },
+            { "BellyUnder_v2", 0.30f },
+            { "BellyFrontUpFat_v2", 0.20f },
+            { "BellyFrontDownFat_v2", 0.20f },
+            { "BellySideUpFat_v2", 0.12f },
+            { "BellySideDownFat_v2", 0.12f },
+            { "Waist", 0.20f },
+            { "Hips", 0.45f },
+            { "Butt", 0.40f },
+            { "BigButt", 0.35f },
+            { "ButtSaggy_v2", 0.15f },
             { "Thighs", 0.30f },
-            { "CalfSize", 0.15f },
+            { "CalfSize", 0.30f },
             { "CalfSmooth", 0.15f },
-            { "Breasts", 0.30f },
-            { "BreastGravity2", 0.15f }
+            { "CalfFBThicc_v2", 0.20f },
+            { "Arms", 0.30f },
+            { "ShoulderSmooth", 0.15f },
+            { "Back", 0.30f },
+            { "BackWing_v2", 0.20f },
+            { "BigTorso", 0.30f }
         };
-        // Músculo: sliders Muscle de 3BA.
+        // Músculo femenino: 3BA Muscle* y zonas que crecen con el entrenamiento
+        // (abdomen, brazos/antebrazos, piernas, pantorrillas, glúteos y espalda).
+        // Sin pecho/pectorales ni sliders de forma que no aumentan con músculo.
         a_config.body.female.muscle = {
-            { "MuscleAbs", 0.80f },
-            { "MuscleMoreAbs_v2", 0.50f },
-            { "MuscleArms", 1.00f },
-            { "MuscleMoreArms_v2", 0.60f },
+            { "MuscleAbs", 0.85f },
+            { "MuscleMoreAbs_v2", 0.45f },
+            { "MuscleArms", 0.90f },
+            { "MuscleMoreArms_v2", 0.50f },
+            { "ForearmSize", 0.30f },
             { "MuscleLegs", 0.90f },
             { "MuscleMoreLegs_v2", 0.55f },
-            { "MuscleButt", 0.60f },
-            { "MusclePecs", 0.50f },
+            { "Thighs", 0.20f },
+            { "CalfSize", 0.30f },
+            { "MuscleButt", 0.55f },
             { "MuscleBack_v2", 0.70f }
         };
 
-        // HIMBO: Chubby/LegsChubby/TorsoBellyChub como sliders de grasa.
+        // Grasa masculina: distribución de cuerpo "regular/dad bod" (barriga,
+        // costados, torso, espalda, piernas, glúteos y pecho suave). Chubby se
+        // mantiene como capa general.
         a_config.body.male.fat = {
-            { "Chubby", 1.00f },
-            { "LegsChubby", 0.70f },
+            { "Chubby", 0.65f },
+            { "TorsoBelly", 0.85f },
             { "TorsoBellyChub", 0.55f },
-            { "TorsoBelly", 0.45f },
-            { "TorsoBellyLHandles", 0.50f },
-            { "BellySmooth", 0.45f },
-            { "BellyPot", 0.30f },
-            { "BellyRounder", 0.30f },
-            { "TorsoMass", 0.40f },
+            { "TorsoBellyLHandles", 0.40f },
+            { "BellySmooth", 0.35f },
+            { "BellyPot", 0.20f },
+            { "BellyRounder", 0.20f },
+            { "TorsoMass", 0.65f },
             { "TorsoMassSmooth", 0.30f },
-            { "BodyMass", 0.30f },
+            { "BodyMass", 0.45f },
+            { "TorsoWidth", 0.45f },
+            { "TorsoSterDepth", 0.20f },
+            { "TorsoBackSize", 0.40f },
+            { "TorsoBackShape", 0.20f },
             { "TorsoLower", 0.30f },
-            { "TorsoHipLarge", 0.25f },
+            { "TorsoHipLarge", 0.35f },
             { "TorsoHipSmooth", 0.20f },
-            { "LegsSize", 0.25f },
-            { "ButtBooty", 0.35f },
-            { "BubbleButt", 0.25f },
-            { "ButtRoundy", 0.20f },
-            { "PecsSaggy", 0.15f }
+            { "LegsChubby", 0.90f },
+            { "LegsSize", 0.30f },
+            { "ButtBooty", 0.70f },
+            { "ButtSaggy", 0.15f },
+            { "BubbleButt", 0.20f },
+            { "ButtRoundy", 0.15f },
+            { "PecsSaggy", 0.25f },
+            { "PecsMass", 0.20f },
+            { "PecsSize", 0.20f },
+            { "PecsWidth", 0.12f }
         };
+        // Músculo masculino: HIMBO Muscle + hombros, trapecios, brazos,
+        // pectorales, espalda, abdomen, piernas y pantorrillas según el preset
+        // muscular de referencia.
         a_config.body.male.muscle = {
             { "Muscle", 0.80f },
-            { "PecsMass", 0.70f },
-            { "PecsSize", 0.50f },
+            { "PecsMass", 0.65f },
+            { "PecsSize", 0.25f },
             { "PecsClavicle", 0.30f },
-            { "PecsWidth", 0.30f },
-            { "PecsLower", 0.25f },
-            { "ArmsBiceps", 0.70f },
-            { "ArmsDelts", 0.50f },
-            { "ArmsTrapsMeat", 0.60f },
-            { "ArmsTraps", 0.30f },
-            { "ArmsShoulders", 0.35f },
-            { "ArmsFore", 0.45f },
-            { "TorsoBackDefinition", 0.60f },
-            { "TorsoBackSerratusMid", 0.35f },
-            { "TorsoBackObliques", 0.35f },
+            { "PecsWidth", 0.15f },
+            { "PecsLower", 0.35f },
+            { "PecsPush", 0.25f },
+            { "PecsLowerSide", 0.20f },
+            { "ArmsBiceps", 0.85f },
+            { "ArmsBicepsBack", 0.25f },
+            { "ArmsSide", 0.30f },
+            { "ArmsDelts", 0.40f },
+            { "ArmsDeltsShape", 0.35f },
+            { "ArmsDeltsLower", 0.25f },
+            { "ArmsDeltsBack", 0.15f },
+            { "ArmsShoulders", 0.20f },
+            { "ArmsTrapsMeat", 0.80f },
+            { "ArmsTrapsPush", 0.60f },
+            { "ArmsClavicleCurve", 0.25f },
+            { "ArmsFore", 0.60f },
+            { "TorsoShoulderInc", 0.25f },
+            { "TorsoMass", 0.25f },
+            { "TorsoBackDefinition", 0.55f },
+            { "TorsoBackSerratusMid", 0.65f },
+            { "TorsoBackObliques", 0.30f },
             { "TorsoBackSize", 0.30f },
+            { "TorsoBackCenter", 0.15f },
             { "TorsoVLine", 0.30f },
-            { "TorsoFlatAbs", 0.25f },
+            { "TorsoFlatAbs", 0.20f },
             { "TorsoRibsDefinition", 0.20f },
-            { "LegsThigh", 0.50f },
-            { "LegsThighUpperSide", 0.30f },
+            { "LegsThigh", 0.45f },
+            { "LegsThighUpperSide", 0.25f },
+            { "LegsThighInnerSide", 0.25f },
+            { "LegsSize", 0.25f },
             { "LegsGlutes", 0.35f },
-            { "LegsCalfSize", 0.30f },
-            { "LegsCalfWidth", 0.25f }
+            { "ButtCenterPush", 0.25f },
+            { "LegsFemurBack", 0.15f },
+            { "LegsCalfSize", 0.35f },
+            { "LegsCalfWidth", 0.35f }
         };
 
         a_config.face.maxDelta = 0.5f;

@@ -21,6 +21,17 @@
   Seed's 0–120 hunger scale (29 options; SunHelm variant keeps 33 options).
 - Console `dfm_status` now shows the active provider and, for Last Seed, the
   current hunger stage level.
+- Body slider mappings refined from realistic fat/dad-bod and muscular
+  BodySlide presets:
+  - Female fat: Chubby* base plus belly under/front/side fat, waist, hips,
+    butt, thighs, calves, arms, shoulders, back and torso size.
+  - Female muscle: 3BA Muscle* plus forearms, thigh and calf volume, glutes
+    and back; no breast/chest or pectoral sliders are increased.
+  - Male fat: HIMBO Regular Guy-style distribution (belly, love handles,
+    torso mass/width/depth, back, legs, butt, softer chest) with Chubby as a
+    general layer.
+  - Male muscle: HIMBO Awaken-style arms, traps, delts, forearms, pecs,
+    shoulders, back/serratus, abs, glutes, legs and calves.
 
 ## 1.0.0 — 2026-12-20
 

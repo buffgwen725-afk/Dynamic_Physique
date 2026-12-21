@@ -14,7 +14,7 @@ Preview GIFs and the release download are available on the [GitHub releases page
 - **Fat loss requires hunger.** Daily fat loss and training fat burn only happen while you are hungry or worse. With Last Seed that means the **Hungry** stage or later; with SunHelm it means hunger 140 or higher. While fed or satisfied, your fat will not go down.
 - **Training builds muscle.** Raising One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery increases muscle. If you are hungry, training also burns a little fat.
 - **Muscle fades without training.** After a couple of days without training, muscle slowly decreases.
-- **Body changes match the sliders you expect.** Fat mainly uses the `Chubby*` sliders (including arms, legs, waist, butt and belly support); muscle uses the `Muscle*` sliders on 3BA and HIMBO.
+- **Body changes match the sliders you expect.** Fat mainly uses the `Chubby*` sliders plus realistic waist, belly, hip, leg, arm and back support (and a softer chest for male dad-bod shapes); muscle builds arms, shoulders, traps, back, abs, glutes, thighs and calves. Female breast/chest sliders are intentionally never increased, and growth is balanced for a fit-to-dad-bod range.
 - **Your face changes with fat.** More fat means more noticeable changes in cheeks, jaw, chin, lips and other face morphs (using vanilla and RaceMenu/ECE/EFM sliders). Muscle does not change your face.
 - **It plays well with OBody.** Your OBody preset stays in place and Dynamic Physique adds its own layer on top. Vanilla `Weight` is not modified.
 - **Progress is saved with your game.** Fat, muscle and face changes are stored in your save via the SKSE co-save.
