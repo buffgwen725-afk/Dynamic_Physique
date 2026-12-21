@@ -73,472 +73,416 @@
     "female": {
       "fat": [
         {
-          "name": "ChubbyWaist",
-          "weight": 0.6
+          "name": "CalfFBThicc_v2",
+          "weight": 0.75
         },
         {
           "name": "ChubbyLegs",
-          "weight": 0.85
-        },
-        {
-          "name": "ChubbyButt",
-          "weight": 0.55
-        },
-        {
-          "name": "ChubbyArms",
           "weight": 0.75
         },
         {
           "name": "Waist",
-          "weight": 0.7
+          "weight": 0.75
         },
         {
-          "name": "WideWaistLine",
-          "weight": 0.25
-        },
-        {
-          "name": "Belly",
-          "weight": 0.5
-        },
-        {
-          "name": "BigBelly",
-          "weight": 0.35
-        },
-        {
-          "name": "BellyFrontUpFat_v2",
-          "weight": 0.28
-        },
-        {
-          "name": "BellyFrontDownFat_v2",
-          "weight": 0.25
-        },
-        {
-          "name": "BellySideUpFat_v2",
-          "weight": 0.15
-        },
-        {
-          "name": "BellySideDownFat_v2",
-          "weight": 0.15
-        },
-        {
-          "name": "BellyUnder_v2",
-          "weight": 0.12
-        },
-        {
-          "name": "Hips",
-          "weight": 0.35
-        },
-        {
-          "name": "Butt",
-          "weight": 0.25
-        },
-        {
-          "name": "ButtSaggy_v2",
-          "weight": 0.2
-        },
-        {
-          "name": "Thighs",
-          "weight": 0.3
-        },
-        {
-          "name": "ThighOutsideThicc_v2",
-          "weight": 0.15
-        },
-        {
-          "name": "CalfSize",
-          "weight": 0.25
-        },
-        {
-          "name": "CalfFBThicc_v2",
-          "weight": 0.2
-        },
-        {
-          "name": "CalfSmooth",
-          "weight": 0.12
+          "name": "ChubbyArms",
+          "weight": 0.65
         },
         {
           "name": "Arms",
-          "weight": 0.25
+          "weight": 0.53
         },
         {
-          "name": "Back",
-          "weight": 0.15
+          "name": "ChubbyButt",
+          "weight": 0.49
+        },
+        {
+          "name": "CalfSize",
+          "weight": 0.46
+        },
+        {
+          "name": "ButtSaggy_v2",
+          "weight": 0.42
+        },
+        {
+          "name": "Thighs",
+          "weight": 0.39
+        },
+        {
+          "name": "WideWaistLine",
+          "weight": 0.34
+        },
+        {
+          "name": "ThighOutsideThicc_v2",
+          "weight": 0.32
+        },
+        {
+          "name": "Hips",
+          "weight": 0.29
+        },
+        {
+          "name": "CalfSmooth",
+          "weight": 0.27
+        },
+        {
+          "name": "BigBelly",
+          "weight": 0.22
+        },
+        {
+          "name": "Butt",
+          "weight": 0.14
         },
         {
           "name": "BackWing_v2",
-          "weight": 0.15
+          "weight": 0.13
+        },
+        {
+          "name": "BellyFrontUpFat_v2",
+          "weight": 0.13
+        },
+        {
+          "name": "Belly",
+          "weight": 0.11
+        },
+        {
+          "name": "BellyFrontDownFat_v2",
+          "weight": 0.11
+        },
+        {
+          "name": "ChubbyWaist",
+          "weight": 0.11
+        },
+        {
+          "name": "Back",
+          "weight": 0.09
         },
         {
           "name": "BigTorso",
-          "weight": 0.22
+          "weight": 0.08
+        },
+        {
+          "name": "BellySideDownFat_v2",
+          "weight": 0.07
+        },
+        {
+          "name": "BellySideUpFat_v2",
+          "weight": 0.06
+        },
+        {
+          "name": "BellyUnder_v2",
+          "weight": 0.04
         }
       ],
       "muscle": [
         {
+          "name": "MuscleButt",
+          "weight": 0.45
+        },
+        {
           "name": "MuscleAbs",
-          "weight": 0.55
-        },
-        {
-          "name": "MuscleMoreAbs_v2",
-          "weight": 0.25
-        },
-        {
-          "name": "MuscleArms",
-          "weight": 0.55
-        },
-        {
-          "name": "MuscleMoreArms_v2",
-          "weight": 0.25
-        },
-        {
-          "name": "Arms",
-          "weight": 0.1
-        },
-        {
-          "name": "MusclePecs",
-          "weight": 0.35
-        },
-        {
-          "name": "ForearmSize",
-          "weight": 0.2
+          "weight": 0.27
         },
         {
           "name": "MuscleLegs",
-          "weight": 0.55
+          "weight": 0.27
         },
         {
           "name": "MuscleMoreLegs_v2",
-          "weight": 0.25
+          "weight": 0.27
         },
         {
-          "name": "Thighs",
-          "weight": 0.15
+          "name": "MusclePecs",
+          "weight": 0.27
         },
         {
-          "name": "ThighOutsideThicc_v2",
-          "weight": 0.1
+          "name": "MuscleArms",
+          "weight": 0.23
         },
         {
-          "name": "CalfSize",
+          "name": "MuscleMoreAbs_v2",
+          "weight": 0.2
+        },
+        {
+          "name": "MuscleMoreArms_v2",
           "weight": 0.2
         },
         {
           "name": "CalfFBThicc_v2",
-          "weight": 0.12
+          "weight": 0.18
         },
         {
-          "name": "MuscleButt",
-          "weight": 0.35
+          "name": "CalfSize",
+          "weight": 0.18
         },
         {
           "name": "MuscleBack_v2",
-          "weight": 0.45
+          "weight": 0.18
+        },
+        {
+          "name": "Thighs",
+          "weight": 0.18
+        },
+        {
+          "name": "ForearmSize",
+          "weight": 0.14
+        },
+        {
+          "name": "ThighOutsideThicc_v2",
+          "weight": 0.14
+        },
+        {
+          "name": "Arms",
+          "weight": 0.09
+        },
+        {
+          "name": "ThighFBThicc_v2",
+          "weight": 0.05
         }
       ]
     },
     "male": {
       "fat": [
         {
-          "name": "Chubby",
-          "weight": 0.9
-        },
-        {
           "name": "BellySmooth",
-          "weight": 0.75
-        },
-        {
-          "name": "TorsoLower",
-          "weight": 0.7
-        },
-        {
-          "name": "TorsoMass",
-          "weight": 0.7
-        },
-        {
-          "name": "TorsoMassSmooth",
-          "weight": 0.4
-        },
-        {
-          "name": "TorsoWidth",
-          "weight": 0.35
-        },
-        {
-          "name": "TorsoHipLarge",
-          "weight": 0.35
-        },
-        {
-          "name": "TorsoHipSmooth",
-          "weight": 0.15
-        },
-        {
-          "name": "TorsoBackCenter",
-          "weight": 0.3
-        },
-        {
-          "name": "TorsoBackSlope",
-          "weight": 0.15
-        },
-        {
-          "name": "TorsoBackShape",
-          "weight": 0.15
-        },
-        {
-          "name": "TorsoBackSize",
-          "weight": 0.2
-        },
-        {
-          "name": "TorsoBelly",
-          "weight": 0.55
-        },
-        {
-          "name": "TorsoBellyChub",
-          "weight": 0.4
-        },
-        {
-          "name": "TorsoBellyLHandles",
-          "weight": 0.35
-        },
-        {
-          "name": "BellyPot",
-          "weight": 0.15
-        },
-        {
-          "name": "BellyRounder",
-          "weight": 0.15
-        },
-        {
-          "name": "BodyMass",
-          "weight": 0.3
-        },
-        {
-          "name": "LegsChubby",
-          "weight": 0.45
-        },
-        {
-          "name": "LegsSize",
-          "weight": 0.2
-        },
-        {
-          "name": "LegsFemurBack",
-          "weight": 0.3
+          "weight": 0.65
         },
         {
           "name": "ButtSaggy",
-          "weight": 0.4
+          "weight": 0.65
         },
         {
           "name": "ButtSide",
-          "weight": 0.35
+          "weight": 0.65
+        },
+        {
+          "name": "Chubby",
+          "weight": 0.65
+        },
+        {
+          "name": "PecsSaggy",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoLower",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoMass",
+          "weight": 0.65
+        },
+        {
+          "name": "LegsFemurBack",
+          "weight": 0.45
+        },
+        {
+          "name": "TorsoFlatAbs",
+          "weight": 0.45
+        },
+        {
+          "name": "PecsPosH",
+          "weight": 0.39
+        },
+        {
+          "name": "PecsCrease",
+          "weight": 0.33
+        },
+        {
+          "name": "TorsoHipLarge",
+          "weight": 0.33
+        },
+        {
+          "name": "TorsoMassSmooth",
+          "weight": 0.33
+        },
+        {
+          "name": "PecsFlatten",
+          "weight": 0.3
+        },
+        {
+          "name": "TorsoBackCenter",
+          "weight": 0.26
+        },
+        {
+          "name": "TorsoBackSlope",
+          "weight": 0.26
+        },
+        {
+          "name": "TorsoWidth",
+          "weight": 0.26
         },
         {
           "name": "ButtCenterPush",
           "weight": 0.2
         },
         {
-          "name": "ButtBooty",
-          "weight": 0.3
-        },
-        {
-          "name": "BubbleButt",
-          "weight": 0.15
-        },
-        {
-          "name": "ButtRoundy",
-          "weight": 0.12
-        },
-        {
-          "name": "PecsSaggy",
-          "weight": 0.45
-        },
-        {
-          "name": "PecsCrease",
-          "weight": 0.2
-        },
-        {
-          "name": "PecsPosH",
-          "weight": 0.15
-        },
-        {
-          "name": "TorsoFlatAbs",
-          "weight": 0.3
-        },
-        {
-          "name": "PecsFlatten",
-          "weight": 0.25
+          "name": "TorsoBackShape",
+          "weight": 0.13
         }
       ],
       "muscle": [
         {
-          "name": "Muscle",
-          "weight": 0.75
+          "name": "ArmsBrachio",
+          "weight": 0.65
         },
         {
-          "name": "PecsMass",
-          "weight": 0.5
+          "name": "ArmsDelts",
+          "weight": 0.65
+        },
+        {
+          "name": "ArmsTrapsValleys",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoSterDepth",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoSterWidth",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoVLine",
+          "weight": 0.65
+        },
+        {
+          "name": "TorsoBackSerratusMid",
+          "weight": 0.59
+        },
+        {
+          "name": "ArmsBiceps",
+          "weight": 0.45
+        },
+        {
+          "name": "ButtCurve",
+          "weight": 0.45
         },
         {
           "name": "PecsSize",
           "weight": 0.45
         },
         {
-          "name": "PecsClavicle",
-          "weight": 0.25
+          "name": "TorsoBackObliques",
+          "weight": 0.39
+        },
+        {
+          "name": "TorsoBackShape",
+          "weight": 0.39
+        },
+        {
+          "name": "ArmsTrapsMeat",
+          "weight": 0.33
+        },
+        {
+          "name": "LegsGlutes",
+          "weight": 0.33
         },
         {
           "name": "PecsWidth",
-          "weight": 0.3
-        },
-        {
-          "name": "PecsPush",
-          "weight": 0.2
-        },
-        {
-          "name": "PecsSide",
-          "weight": 0.2
-        },
-        {
-          "name": "PecsMinor",
-          "weight": 0.2
-        },
-        {
-          "name": "PecsCrease",
-          "weight": 0.15
-        },
-        {
-          "name": "ArmsBiceps",
-          "weight": 0.8
-        },
-        {
-          "name": "ArmsBicepsBack",
-          "weight": 0.25
-        },
-        {
-          "name": "ArmsSide",
-          "weight": 0.3
-        },
-        {
-          "name": "ArmsBrachio",
-          "weight": 0.2
-        },
-        {
-          "name": "ArmsDelts",
-          "weight": 0.7
-        },
-        {
-          "name": "ArmsDeltsShape",
-          "weight": 0.3
+          "weight": 0.33
         },
         {
           "name": "ArmsDeltsLower",
-          "weight": 0.3
+          "weight": 0.26
+        },
+        {
+          "name": "ArmsSide",
+          "weight": 0.26
+        },
+        {
+          "name": "LegsThigh",
+          "weight": 0.26
+        },
+        {
+          "name": "ArmsBicepsBack",
+          "weight": 0.2
+        },
+        {
+          "name": "ArmsDeltsShape",
+          "weight": 0.2
         },
         {
           "name": "ArmsDeltsUpper",
           "weight": 0.2
         },
         {
-          "name": "ArmsDeltsBack",
-          "weight": 0.15
+          "name": "ArmsFore",
+          "weight": 0.2
         },
         {
           "name": "ArmsShoulders",
-          "weight": 0.15
-        },
-        {
-          "name": "ArmsTrapsMeat",
-          "weight": 0.55
+          "weight": 0.2
         },
         {
           "name": "ArmsTrapsPush",
-          "weight": 0.35
-        },
-        {
-          "name": "ArmsTrapsValleys",
-          "weight": 0.3
-        },
-        {
-          "name": "ArmsFore",
-          "weight": 0.45
-        },
-        {
-          "name": "TorsoShoulderInc",
-          "weight": 0.25
-        },
-        {
-          "name": "TorsoMass",
-          "weight": 0.25
-        },
-        {
-          "name": "TorsoSterDepth",
-          "weight": 0.3
-        },
-        {
-          "name": "TorsoSterWidth",
-          "weight": 0.3
-        },
-        {
-          "name": "TorsoBackDefinition",
-          "weight": 0.35
-        },
-        {
-          "name": "TorsoBackSerratusMid",
-          "weight": 0.7
-        },
-        {
-          "name": "TorsoBackObliques",
-          "weight": 0.4
-        },
-        {
-          "name": "TorsoBackSize",
-          "weight": 0.3
-        },
-        {
-          "name": "TorsoBackShape",
-          "weight": 0.25
-        },
-        {
-          "name": "TorsoVLine",
-          "weight": 0.55
-        },
-        {
-          "name": "ButtCurve",
-          "weight": 0.25
-        },
-        {
-          "name": "ButtBooty",
-          "weight": 0.15
-        },
-        {
-          "name": "LegsThigh",
-          "weight": 0.45
+          "weight": 0.2
         },
         {
           "name": "LegsSize",
-          "weight": 0.25
+          "weight": 0.2
         },
         {
-          "name": "LegsGlutes",
-          "weight": 0.45
+          "name": "PecsClavicle",
+          "weight": 0.2
         },
         {
-          "name": "LegsFemurLower",
-          "weight": 0.15
+          "name": "PecsCrease",
+          "weight": 0.2
         },
         {
-          "name": "LegsCalfSize",
-          "weight": 0.25
+          "name": "TorsoBackSize",
+          "weight": 0.2
         },
         {
-          "name": "LegsCalfWidth",
-          "weight": 0.3
+          "name": "TorsoMass",
+          "weight": 0.2
         },
         {
-          "name": "LegsCalfUpper",
-          "weight": 0.15
+          "name": "ButtBooty",
+          "weight": 0.13
         },
         {
           "name": "LegsCalfLower",
-          "weight": 0.15
+          "weight": 0.13
+        },
+        {
+          "name": "LegsCalfUpper",
+          "weight": 0.13
+        },
+        {
+          "name": "LegsCalfWidth",
+          "weight": 0.13
+        },
+        {
+          "name": "PecsMass",
+          "weight": 0.13
+        },
+        {
+          "name": "PecsMinor",
+          "weight": 0.13
+        },
+        {
+          "name": "PecsPush",
+          "weight": 0.13
+        },
+        {
+          "name": "PecsSide",
+          "weight": 0.13
+        },
+        {
+          "name": "TorsoShoulderInc",
+          "weight": 0.13
+        },
+        {
+          "name": "LegsFemurLower",
+          "weight": 0.1
+        },
+        {
+          "name": "ArmsDeltsBack",
+          "weight": 0.07
+        },
+        {
+          "name": "TorsoBackDefinition",
+          "weight": 0.07
         }
       ]
     }

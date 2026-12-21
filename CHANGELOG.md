@@ -21,9 +21,11 @@
   Seed's 0–120 hunger scale (29 options; SunHelm variant keeps 33 options).
 - Console `dfm_status` now shows the active provider and, for Last Seed, the
   current hunger stage level.
-- Body slider mappings refined from the client's selected BodySlide presets
-  (`Chubby Belly`, `TRBC2 - Muscle Mother`, `HIMBO PAU Bola V5` and
-  `HIMBO PAU Medium V Shape`):
+- Body slider mappings refined proportionally from the client's selected
+  BodySlide presets (`Chubby Belly`, `TRBC2 - Muscle Mother`,
+  `HIMBO PAU Bola V5` and `HIMBO PAU Medium V Shape`): each weight is the
+  preset's big/small value normalized by category max and scaled to the target
+  peak, after filtering disallowed/non-fat or non-muscle sliders.
   - Female fat: Chubby* base plus waist, belly fat zones, hips, butt,
     thighs, calves, arms, back and torso size; breast/chest fat sliders
     excluded.
