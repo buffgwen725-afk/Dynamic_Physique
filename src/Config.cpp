@@ -526,25 +526,25 @@ namespace DP
             { "MuscleMoreAbs_v2", -0.20f }
         };
         // Pesos proporcionales al preset "TRBC2 - Muscle Mother" con escala
-        // atlética realista (pico 0.55, un poco más de músculo que 0.45 sin
-        // llegar a aspecto glamazon). Sin pecho graso.
+        // atlética realista (pico ~0.715 = 0.55 x 1.30, un 30% más de músculo).
+        // Sin pecho graso.
         a_config.body.female.muscle = {
-            { "MuscleButt", 0.55f },
-            { "MuscleAbs", 0.33f },
-            { "MuscleLegs", 0.33f },
-            { "MuscleMoreLegs_v2", 0.33f },
-            { "MusclePecs", 0.33f },
-            { "MuscleArms", 0.28f },
-            { "MuscleMoreAbs_v2", 0.24f },
-            { "MuscleMoreArms_v2", 0.24f },
-            { "CalfFBThicc_v2", 0.22f },
-            { "CalfSize", 0.22f },
-            { "MuscleBack_v2", 0.22f },
-            { "Thighs", 0.22f },
-            { "ForearmSize", 0.17f },
-            { "ThighOutsideThicc_v2", 0.17f },
-            { "Arms", 0.11f },
-            { "ThighFBThicc_v2", 0.06f }
+            { "MuscleButt", 0.72f },
+            { "MuscleAbs", 0.43f },
+            { "MuscleLegs", 0.43f },
+            { "MuscleMoreLegs_v2", 0.43f },
+            { "MusclePecs", 0.43f },
+            { "MuscleArms", 0.36f },
+            { "MuscleMoreAbs_v2", 0.31f },
+            { "MuscleMoreArms_v2", 0.31f },
+            { "CalfFBThicc_v2", 0.29f },
+            { "CalfSize", 0.29f },
+            { "MuscleBack_v2", 0.29f },
+            { "Thighs", 0.29f },
+            { "ForearmSize", 0.22f },
+            { "ThighOutsideThicc_v2", 0.22f },
+            { "Arms", 0.14f },
+            { "ThighFBThicc_v2", 0.08f }
         };
         // Pesos proporcionales al preset "HIMBO PAU Bola V5". Se mantienen
         // TorsoFlatAbs y PecsFlatten moderados para el aspecto tapado/sin definir.
