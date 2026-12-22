@@ -37,6 +37,14 @@
     (`TorsoFlatAbs`, `PecsFlatten`) for a soft, undefined dad-bod look.
   - Male muscle: PAU V-shape arms, delts, traps, pecs, chest depth/width,
     shoulders, back/serratus/obliques, V-line, glutes, legs and calves.
+- Face fat increased and rebalanced toward cheeks/jowls and cheekbones, not
+  just the jaw: raised `CheeksUpDown`, `CheeksForwardBack`, `RANs_Weight`,
+  `CME_CheeksBlow`, `CME_CheeksWidth`, `CME_CheeksBoneInOut`,
+  `NSK_CheekShape` and `EFM_Cheek_*`, plus slight lip/under-chin fullness.
+- Fat now also reduces abdominal definition for a softer, more covered look:
+  male fat raises `TorsoFlatAbs` to 0.80 and `PecsFlatten` to 0.40, and
+  female fat adds negative `MuscleAbs`/`MuscleMoreAbs_v2` weights. Body morph
+  weights now support signed values (clamped to the morph cap).
 - Toned down the female mappings for immersion/realism (not "glamazon"):
   athletic instead of bodybuilder muscle weights, lower glute/leg emphasis,
   and removed stylized apple/round/fold butt sliders from the fat mapping.

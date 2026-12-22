@@ -61,13 +61,15 @@ namespace
 
     float targetValue(float a_score, float a_weight, const DP::BodySettings& a_settings)
     {
-        if (a_weight <= 0.0f) {
+        if (a_weight == 0.0f) {
             return 0.0f;
         }
 
         const auto shaped = ease(a_settings.easing, a_score, a_settings.easingPower);
         const auto raw = shaped * a_weight * a_settings.maxMorph;
-        return (std::clamp)(raw, 0.0f, a_settings.morphCap);
+        // Los pesos negativos permiten que una capa (p. ej. grasa) reduzca
+        // definición de la base (p. ej. abdominales) para un aspecto más tapado.
+        return (std::clamp)(raw, -a_settings.morphCap, a_settings.morphCap);
     }
 
     bool setMorphFallback(

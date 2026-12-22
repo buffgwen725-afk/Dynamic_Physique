@@ -195,6 +195,14 @@
         {
           "name": "ChestWidth",
           "weight": 0.27
+        },
+        {
+          "name": "MuscleAbs",
+          "weight": -0.35
+        },
+        {
+          "name": "MuscleMoreAbs_v2",
+          "weight": -0.2
         }
       ],
       "muscle": [
@@ -300,7 +308,7 @@
         },
         {
           "name": "TorsoFlatAbs",
-          "weight": 0.45
+          "weight": 0.8
         },
         {
           "name": "PecsPosH",
@@ -320,7 +328,7 @@
         },
         {
           "name": "PecsFlatten",
-          "weight": 0.3
+          "weight": 0.4
         },
         {
           "name": "TorsoBackCenter",
@@ -536,19 +544,19 @@
       },
       {
         "morph": "CheeksUpDown",
-        "weight": 0.45
+        "weight": 0.75
       },
       {
         "morph": "CheeksForwardBack",
-        "weight": 0.3
+        "weight": 0.55
       },
       {
         "morph": "EyesUpDown",
-        "weight": 0.1
+        "weight": 0.12
       },
       {
         "morph": "EyesInOut",
-        "weight": 0.12
+        "weight": 0.14
       },
       {
         "morph": "BrowsUpDown",
@@ -568,7 +576,7 @@
       },
       {
         "morph": "LipsInOut",
-        "weight": 0.22
+        "weight": 0.26
       },
       {
         "morph": "ChinNarrowWide",
@@ -590,19 +598,19 @@
     "extended": [
       {
         "morph": "RANs_Weight",
-        "weight": 0.55
+        "weight": 0.78
       },
       {
         "morph": "CME_CheeksBlow",
-        "weight": 0.55
+        "weight": 0.9
       },
       {
         "morph": "CME_CheeksWidth",
-        "weight": 0.35
+        "weight": 0.65
       },
       {
         "morph": "CME_CheeksBoneInOut",
-        "weight": 0.25
+        "weight": 0.55
       },
       {
         "morph": "CME_JawWidth",
@@ -622,7 +630,7 @@
       },
       {
         "morph": "CME_UnderChinSlope",
-        "weight": 0.35
+        "weight": 0.45
       },
       {
         "morph": "CME_MouthWidth",
@@ -630,15 +638,15 @@
       },
       {
         "morph": "CME_UpperLipHeight",
-        "weight": 0.2
+        "weight": 0.24
       },
       {
         "morph": "CME_LowerLipHeight",
-        "weight": 0.2
+        "weight": 0.24
       },
       {
         "morph": "NSK_CheekShape",
-        "weight": 0.35
+        "weight": 0.7
       },
       {
         "morph": "NSK_JawShape",
@@ -646,7 +654,7 @@
       },
       {
         "morph": "NSK_LipThickness",
-        "weight": 0.3
+        "weight": 0.35
       },
       {
         "morph": "NSK_MouthWidth",
@@ -654,19 +662,19 @@
       },
       {
         "morph": "EFM_Cheek_Width",
-        "weight": 0.35
+        "weight": 0.7
       },
       {
         "morph": "EFM_Cheek_Depth",
-        "weight": 0.35
+        "weight": 0.7
       },
       {
         "morph": "EFM_Cheek_Shape",
-        "weight": 0.35
+        "weight": 0.7
       },
       {
         "morph": "EFM_Cheek_Height",
-        "weight": 0.15
+        "weight": 0.35
       },
       {
         "morph": "EFM_Jaw_Width",
@@ -702,11 +710,11 @@
       },
       {
         "morph": "EFM_Lip_Upper_Thickness",
-        "weight": 0.3
+        "weight": 0.34
       },
       {
         "morph": "EFM_Lip_Lower_Thickness",
-        "weight": 0.3
+        "weight": 0.34
       },
       {
         "morph": "EFM_Lip_Width",
@@ -714,11 +722,11 @@
       },
       {
         "morph": "EFM_Face_Depth",
-        "weight": 0.2
+        "weight": 0.3
       },
       {
         "morph": "EFM_Face_Height",
-        "weight": 0.1
+        "weight": 0.12
       },
       {
         "morph": "EFM_Nose_Width",
