@@ -48,6 +48,10 @@
 - Toned down the female mappings for immersion/realism (not "glamazon"):
   athletic instead of bodybuilder muscle weights, lower glute/leg emphasis,
   and removed stylized apple/round/fold butt sliders from the fat mapping.
+- Raised the female muscle scale slightly (proportional peak 0.45 → 0.55,
+  e.g. `MuscleAbs/Legs/Pecs` 0.27 → 0.33, `MuscleArms` 0.23 → 0.28,
+  `MuscleButt` 0.45 → 0.55) while keeping the preset ratios and avoiding the
+  glamazon look.
 
 ## 1.0.0 — 2026-12-20
 

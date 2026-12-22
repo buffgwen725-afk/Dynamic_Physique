@@ -208,67 +208,67 @@
       "muscle": [
         {
           "name": "MuscleButt",
-          "weight": 0.45
+          "weight": 0.55
         },
         {
           "name": "MuscleAbs",
-          "weight": 0.27
+          "weight": 0.33
         },
         {
           "name": "MuscleLegs",
-          "weight": 0.27
+          "weight": 0.33
         },
         {
           "name": "MuscleMoreLegs_v2",
-          "weight": 0.27
+          "weight": 0.33
         },
         {
           "name": "MusclePecs",
-          "weight": 0.27
+          "weight": 0.33
         },
         {
           "name": "MuscleArms",
-          "weight": 0.23
+          "weight": 0.28
         },
         {
           "name": "MuscleMoreAbs_v2",
-          "weight": 0.2
+          "weight": 0.24
         },
         {
           "name": "MuscleMoreArms_v2",
-          "weight": 0.2
+          "weight": 0.24
         },
         {
           "name": "CalfFBThicc_v2",
-          "weight": 0.18
+          "weight": 0.22
         },
         {
           "name": "CalfSize",
-          "weight": 0.18
+          "weight": 0.22
         },
         {
           "name": "MuscleBack_v2",
-          "weight": 0.18
+          "weight": 0.22
         },
         {
           "name": "Thighs",
-          "weight": 0.18
+          "weight": 0.22
         },
         {
           "name": "ForearmSize",
-          "weight": 0.14
+          "weight": 0.17
         },
         {
           "name": "ThighOutsideThicc_v2",
-          "weight": 0.14
+          "weight": 0.17
         },
         {
           "name": "Arms",
-          "weight": 0.09
+          "weight": 0.11
         },
         {
           "name": "ThighFBThicc_v2",
-          "weight": 0.05
+          "weight": 0.06
         }
       ]
     },
