@@ -517,4 +517,34 @@ namespace DP::Food
         a_out = static_cast<int>(std::lround(g_lastSeed.hungerLevel->value));
         return true;
     }
+
+    bool IsLastSeedLoaded()
+    {
+        auto* data = RE::TESDataHandler::GetSingleton();
+        return data && data->LookupLoadedModByName("LastSeed.esp") != nullptr;
+    }
+
+    bool IsLastSeedActive()
+    {
+        if (!IsLastSeedLoaded()) {
+            return false;
+        }
+        resolveLastSeedForms();
+        return lastSeedHungerActive();
+    }
+
+    bool IsSunHelmLoaded()
+    {
+        auto* data = RE::TESDataHandler::GetSingleton();
+        return data && data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
+    }
+
+    bool IsSunHelmActive()
+    {
+        if (!IsSunHelmLoaded()) {
+            return false;
+        }
+        resolveSunHelmHungerForms();
+        return g_sunHelmHungerGlobal && g_sunHelmHungerQuest && g_sunHelmHungerQuest->IsRunning();
+    }
 }

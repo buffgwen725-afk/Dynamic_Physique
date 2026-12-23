@@ -2,7 +2,9 @@
 
 #include "Config.h"
 #include "Food.h"
+#include "RaceMenu.h"
 #include "State.h"
+#include "Widgets.h"
 
 #include <RE/B/BSFixedString.h>
 #include <RE/B/BSTSmartPointer.h>
@@ -12,6 +14,7 @@
 #include <RE/I/IStackCallbackFunctor.h>
 #include <RE/I/IObjectHandlePolicy.h>
 #include <RE/P/PlayerCharacter.h>
+#include <RE/T/TESDataHandler.h>
 #include <RE/T/TESForm.h>
 #include <RE/T/TESNPC.h>
 #include <RE/T/TESQuest.h>
@@ -25,6 +28,12 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <vector>
+
+#ifndef NOMINMAX
+#    define NOMINMAX
+#endif
+#include <Windows.h>
 
 namespace
 {
@@ -34,7 +43,7 @@ namespace
         std::string value;
     };
 
-    std::array<std::string, 8> g_lastValues;
+    std::vector<std::string>   g_lastValues;
     bool                       g_hasPushed{ false };
     std::atomic<bool>          g_updateQueued{ false };
     std::atomic<bool>          g_refreshMenu{ false };
@@ -130,9 +139,21 @@ namespace
         return buffer;
     }
 
-    std::array<StatLine, 8> buildStatLines()
+    bool pluginLoaded(std::string_view a_name)
+    {
+        auto* data = RE::TESDataHandler::GetSingleton();
+        return data && data->LookupLoadedModByName(a_name) != nullptr;
+    }
+
+    bool moduleLoaded(const wchar_t* a_name)
+    {
+        return ::GetModuleHandleW(a_name) != nullptr;
+    }
+
+    std::vector<StatLine> buildStatLines()
     {
         const auto& state = DP::State::Get();
+        const auto& config = DP::Config::Get();
 
         std::string pendingFat = formatPercent(state.EstimatedPendingFatGain());
         if (state.PendingFat() > 0.00001f && state.PendingFatHoursLeft() > 0.05f) {
@@ -142,7 +163,105 @@ namespace
             pendingFat += suffix;
         }
 
-        return std::array<StatLine, 8>{ {
+        const bool lastSeedLoaded = DP::Food::IsLastSeedLoaded();
+        const bool lastSeedActive = lastSeedLoaded && DP::Food::IsLastSeedActive();
+        const bool sunHelmLoaded = DP::Food::IsSunHelmLoaded();
+        const bool sunHelmActive = sunHelmLoaded && DP::Food::IsSunHelmActive();
+        const bool bodyMorph = DP::RaceMenu::BodyMorph() != nullptr;
+        const bool faceMorph = DP::RaceMenu::FaceMorph() != nullptr;
+        const bool raceMenuLoaded = moduleLoaded(L"skee64.dll");
+        const bool uiHold = moduleLoaded(L"UIHOLD.dll") ||
+                            pluginLoaded("UIHOLD - Mod settings.esp");
+        const bool skyUi = pluginLoaded("SkyUI_SE.esp");
+        const bool mcmHelper = moduleLoaded(L"MCMHelper.dll") ||
+                               pluginLoaded("MCMHelper.esp");
+        const bool magelightAvailable = DP::Widgets::IsAvailable();
+        const bool magelightLoaded = moduleLoaded(L"Magelight.dll");
+        const bool pumpingIronLoaded =
+            !config.compat.pumpingIronPlugin.empty() &&
+            pluginLoaded(config.compat.pumpingIronPlugin);
+        const bool isLastSeedProvider =
+            config.food.provider == DP::FoodProvider::kLastSeed;
+        const char* providerLabel = isLastSeedProvider ? "Last Seed" : "SunHelm";
+        const bool providerLoaded = isLastSeedProvider ? lastSeedLoaded : sunHelmLoaded;
+        const bool providerActive = isLastSeedProvider ? lastSeedActive : sunHelmActive;
+
+        std::vector<std::string> warnings;
+
+        std::string raceMenuStatus;
+        if (bodyMorph) {
+            raceMenuStatus = "OK (BodyMorph)";
+        } else if (raceMenuLoaded) {
+            raceMenuStatus = "BodyMorph unavailable";
+            warnings.emplace_back("RaceMenu/BodyMorph unavailable");
+        } else {
+            raceMenuStatus = "MISSING (RaceMenu)";
+            warnings.emplace_back("RaceMenu missing");
+        }
+
+        const std::string faceMorphStatus =
+            faceMorph ? "OK" : "Not available (optional)";
+        const std::string lastSeedStatus =
+            !lastSeedLoaded ? "Not installed" :
+            (lastSeedActive ? "OK (active)" : "Detected (inactive)");
+        const std::string sunHelmStatus =
+            !sunHelmLoaded ? "Not installed" :
+            (sunHelmActive ? "OK (active)" : "Detected (inactive)");
+
+        std::string providerStatus;
+        if (!lastSeedLoaded && !sunHelmLoaded) {
+            providerStatus = "MISSING (Last Seed/SunHelm)";
+            warnings.emplace_back("Last Seed/SunHelm missing");
+        } else if (!providerLoaded) {
+            providerStatus = "MISSING (provider plugin)";
+            warnings.emplace_back("food provider plugin missing");
+        } else if (!providerActive) {
+            providerStatus = std::string(providerLabel) + " inactive";
+            warnings.emplace_back(std::string(providerLabel) + " hunger inactive");
+        } else {
+            providerStatus = std::string("OK (") + providerLabel + ")";
+        }
+
+        std::string uiStatus;
+        if (uiHold) {
+            uiStatus = "OK (UIHOLD)";
+        } else if (skyUi && mcmHelper) {
+            uiStatus = "OK (SkyUI + MCM Helper)";
+        } else if (skyUi) {
+            uiStatus = "MCM Helper missing";
+            warnings.emplace_back("MCM Helper missing");
+        } else if (mcmHelper) {
+            uiStatus = "SkyUI missing";
+            warnings.emplace_back("SkyUI missing");
+        } else {
+            uiStatus = "MCM open";
+        }
+
+        const std::string magelightStatus =
+            magelightAvailable ? "OK" :
+            (magelightLoaded ? "Loaded; HUD view unavailable"
+                             : "Not installed (optional)");
+        const std::string oBodyStatus =
+            pluginLoaded("OBody.esp") ? "Detected (optional)" : "Not installed (optional)";
+        const std::string pumpingIronStatus =
+            config.compat.pumpingIronPlugin.empty() ? "Disabled in config" :
+            (pumpingIronLoaded ? "Detected (optional)" : "Not installed (optional)");
+
+        std::string summary;
+        if (warnings.empty()) {
+            summary = "OK (required dependencies present)";
+        } else {
+            summary = "WARNING: ";
+            for (std::size_t i = 0; i < warnings.size(); ++i) {
+                if (i > 0) {
+                    summary += "; ";
+                }
+                summary += warnings[i];
+            }
+        }
+
+        return std::vector<StatLine>{
+            { "sDepSummary:Compat", std::move(summary) },
             { "sStatsFat:Stats", formatScoreWithStage(state.Fat(), fatStage(state.Fat())) },
             { "sStatsMuscle:Stats", formatScoreWithStage(state.Muscle(), muscleStage(state.Muscle())) },
             { "sStatsPendingFat:Stats", std::move(pendingFat) },
@@ -150,11 +269,18 @@ namespace
             { "sStatsTraining:Stats", buildTrainingValue() },
             { "sStatsHunger:Stats", buildHungerValue() },
             { "sStatsWeight:Stats", buildWeightValue() },
-            { "sStatsProvider:Stats",
-                DP::Config::Get().food.provider == DP::FoodProvider::kLastSeed
-                    ? "Last Seed"
-                    : "SunHelm" }
-        } };
+            { "sStatsProvider:Stats", providerLabel },
+            { "sDepDLL:Compat", "Loaded (DLL active)" },
+            { "sDepRaceMenu:Compat", std::move(raceMenuStatus) },
+            { "sDepFaceMorph:Compat", faceMorphStatus },
+            { "sDepLastSeed:Compat", lastSeedStatus },
+            { "sDepSunHelm:Compat", sunHelmStatus },
+            { "sDepProvider:Compat", std::move(providerStatus) },
+            { "sDepUI:Compat", std::move(uiStatus) },
+            { "sDepMagelight:Compat", magelightStatus },
+            { "sDepOBody:Compat", oBodyStatus },
+            { "sDepPumpingIron:Compat", pumpingIronStatus }
+        };
     }
 
     bool dispatchVoidMethod(
@@ -193,6 +319,9 @@ namespace
         }
 
         const auto lines = buildStatLines();
+        if (g_lastValues.size() != lines.size()) {
+            g_lastValues.resize(lines.size());
+        }
         bool changed = false;
         for (std::size_t i = 0; i < lines.size(); ++i) {
             if (g_hasPushed && g_lastValues[i] == lines[i].value) {
@@ -259,7 +388,7 @@ namespace DP::McmStats
     void ResetCache()
     {
         g_hasPushed = false;
-        g_lastValues = {};
+        g_lastValues.clear();
         g_dispatchFailedLogged = false;
     }
 }

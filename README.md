@@ -41,7 +41,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.1.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+1. Download `DynamicPhysique-1.1.2.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
 3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
@@ -58,7 +58,7 @@ Open the menu from **UIHOLD → Mod configuration → Dynamic Physique**, or fro
 - **Face Morphs** — how strongly fat changes your face, how often updates are applied, and how large a change is needed before updating.
 - **HUD Widgets** — enable or disable the Magelight widgets, choose which icons and percentage labels to show, and adjust their position and scale. The widgets start enabled at the bottom right.
 - **Timing** — performance settings for body updates and the mod's update interval.
-- **Compatibility** — undo Pumping Iron's Weight change after sleeping, pause morph updates while RaceMenu is open, and enable extra logging for missing face morphs.
+- **Compatibility** — dependency status alerts (DLL, RaceMenu/BodyMorph and FaceMorph, Last Seed/SunHelm, food provider, MCM UI, Magelight UI, OBody NG and Pumping Iron), plus undo Pumping Iron's Weight change after sleeping, pause morph updates while RaceMenu is open, and enable extra logging for missing face morphs. An overall dependency summary also appears on the start page.
 
 Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defaults. If a change does not seem to apply right away, close the menu and wait a moment, or run `dfm_reload` in the console. Deleting that file resets everything to the defaults.
 
@@ -83,6 +83,7 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 ## Troubleshooting
 
 - **The MCM does not appear:** make sure `DynamicPhysique.esp` is enabled and that UIHOLD or SkyUI + MCM Helper is installed.
+- **Checking missing dependencies:** open the **Compatibility** page in the MCM. It shows whether the DLL, RaceMenu BodyMorph/FaceMorph, Last Seed/SunHelm hunger, MCM UI, Magelight UI, OBody NG and Pumping Iron are detected; the start page shows an overall OK or WARNING summary. If the DLL is not loaded, the defaults show a warning until the SKSE log reports it loaded.
 - **The HUD widgets are missing:** make sure Magelight UI is installed, `Enable HUD widgets` is on in HUD Widgets, `Data/Magelight/DynamicPhysique/views/hud/index.html` is present, and restart the game after installing.
 - **Stats look out of date:** close and reopen the MCM; the page refreshes when opened.
 - **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded).

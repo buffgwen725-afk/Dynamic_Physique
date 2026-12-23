@@ -37,4 +37,10 @@ namespace DP::Food
     // Last Seed hunger level (0-5), for diagnostics.
     // Returns false if the active provider does not expose it or is inactive.
     [[nodiscard]] bool TryGetHungerLevel(int& a_out);
+
+    // Dependency diagnostics for the MCM status page.
+    [[nodiscard]] bool IsLastSeedLoaded();
+    [[nodiscard]] bool IsLastSeedActive();
+    [[nodiscard]] bool IsSunHelmLoaded();
+    [[nodiscard]] bool IsSunHelmActive();
 }

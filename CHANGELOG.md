@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.2 — 2026-12-23
+
+- Added **dependency status alerts** to the MCM. The start page now shows an
+  overall dependency summary (`OK` or `WARNING` with the missing items), and
+  the **Compatibility** page has a detailed **Dependency status** section for:
+  - Dynamic Physique DLL
+  - RaceMenu BodyMorph and extended FaceMorph interfaces
+  - Last Seed and SunHelm (loaded and hunger active/inactive)
+  - Active food provider
+  - MCM UI (UIHOLD or SkyUI + MCM Helper)
+  - Magelight UI for the optional HUD widgets
+  - OBody NG and Pumping Iron (optional)
+- If the DLL is not loaded, the MCM defaults show a warning instead of a
+  silent empty or stale dependency section.
+- Added validation for the dependency status controls and their settings
+  defaults.
+
 ## 1.1.1 — 2026-12-23
 
 - **Automatic survival provider detection in game.** The FOMOD no longer asks

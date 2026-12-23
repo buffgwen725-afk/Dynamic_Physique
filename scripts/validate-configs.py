@@ -133,6 +133,23 @@ def validate() -> None:
             f"mcm: {setting_id} default mismatch",
         )
 
+    required_dependency_ids = {
+        "sDepSummary:Compat",
+        "sDepDLL:Compat",
+        "sDepRaceMenu:Compat",
+        "sDepFaceMorph:Compat",
+        "sDepLastSeed:Compat",
+        "sDepSunHelm:Compat",
+        "sDepProvider:Compat",
+        "sDepUI:Compat",
+        "sDepMagelight:Compat",
+        "sDepOBody:Compat",
+        "sDepPumpingIron:Compat",
+    }
+    found_ids = {node.get("id") for node in nodes}
+    missing_dependency_ids = sorted(required_dependency_ids - found_ids)
+    need(not missing_dependency_ids, f"mcm: missing dependency status IDs {missing_dependency_ids}")
+
     action = next((node["action"] for node in nodes if "action" in node), None)
     need(action is not None, "mcm: missing action")
     need(

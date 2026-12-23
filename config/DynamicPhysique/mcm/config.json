@@ -23,6 +23,16 @@
     {
       "type": "text",
       "text": "Use the pages on the left to configure each area."
+    },
+    {
+      "type": "text",
+      "text": "Dependencies",
+      "help": "Overall dependency check. See the Compatibility page for details. Updated by the Dynamic Physique DLL.",
+      "id": "sDepSummary:Compat",
+      "valueOptions": {
+        "sourceType": "ModSettingString",
+        "defaultValue": "WARNING: DLL not loaded (check SKSE log)"
+      }
     }
   ],
   "pages": [
@@ -759,6 +769,110 @@
       "pageDisplayName": "Compatibility",
       "cursorFillMode": "topToBottom",
       "content": [
+        {
+          "type": "header",
+          "text": "Dependency status"
+        },
+        {
+          "type": "text",
+          "text": "Dynamic Physique DLL",
+          "help": "Required. The SKSE plugin DynamicPhysique.dll must be loaded for any changes to work.",
+          "id": "sDepDLL:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not loaded"
+          }
+        },
+        {
+          "type": "text",
+          "text": "RaceMenu (body morphs)",
+          "help": "Required. RaceMenu must expose the BodyMorph interface with body morphs enabled.",
+          "id": "sDepRaceMenu:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "RaceMenu (extended face morphs)",
+          "help": "Optional. The FaceMorph interface enables extended face sliders; vanilla face morphs still work without it.",
+          "id": "sDepFaceMorph:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Last Seed",
+          "help": "Optional provider. Shows whether LastSeed.esp is loaded and Last Seed hunger is active.",
+          "id": "sDepLastSeed:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "SunHelm",
+          "help": "Optional provider. Shows whether SunHelmSurvival.esp is loaded and SunHelm hunger is active.",
+          "id": "sDepSunHelm:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Food provider",
+          "help": "Required. Last Seed or SunHelm must be loaded and active. The DLL selects the provider automatically.",
+          "id": "sDepProvider:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "MCM UI",
+          "help": "Required UI. Shows UIHOLD or SkyUI + MCM Helper when detected.",
+          "id": "sDepUI:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Magelight UI (HUD widgets)",
+          "help": "Optional. Magelight UI is needed for the optional HUD widgets.",
+          "id": "sDepMagelight:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "OBody NG",
+          "help": "Optional. Detected OBody NG compatibility for body presets.",
+          "id": "sDepOBody:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pumping Iron",
+          "help": "Optional. Detects Pumping Iron so its sleep Weight change can be restored.",
+          "id": "sDepPumpingIron:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
         {
           "type": "header",
           "text": "Pumping Iron"
