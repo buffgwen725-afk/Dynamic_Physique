@@ -75,7 +75,7 @@ namespace
             if (!g_lastSeed.loaded) {
                 SKSE::log::warn(
                     "Food: LastSeed.esp not detected; Last Seed tiers will not resolve. "
-                    "Install Last Seed or use the SunHelm variant in the FOMOD.");
+                    "Install and enable Last Seed or SunHelm; the provider is detected in game.");
             }
         }
         return g_lastSeed.loaded;

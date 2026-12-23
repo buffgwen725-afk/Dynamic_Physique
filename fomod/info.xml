@@ -2,6 +2,6 @@
 <fomod>
   <Name>Dynamic Physique</Name>
   <Author>BuffGwen</Author>
-  <Version>1.1.0</Version>
-  <Description>Independent fat and muscle for Skyrim SE/AE/VR with additive player body/face morphs, fixed random NPC body rolls over OBody/RaceMenu, SunHelm or Last Seed hunger integration, and an English config-driven MCM.</Description>
+  <Version>1.1.1</Version>
+  <Description>Independent fat and muscle for Skyrim SE/AE/VR with additive player body/face morphs, fixed random NPC body rolls over OBody/RaceMenu, automatic Last Seed or SunHelm hunger detection, and an English config-driven MCM.</Description>
 </fomod>

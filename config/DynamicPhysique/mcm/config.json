@@ -441,10 +441,10 @@
           "id": "sStatsProvider:Stats",
           "type": "text",
           "text": "Survival provider",
-          "help": "Active food and hunger provider selected during installation.",
+          "help": "Active food and hunger provider, detected automatically.",
           "valueOptions": {
             "sourceType": "ModSettingString",
-            "defaultValue": "SunHelm"
+            "defaultValue": "Auto"
           }
         }
       ]
@@ -455,13 +455,13 @@
       "content": [
         {
           "type": "header",
-          "text": "Food tiers"
+          "text": "General"
         },
         {
           "id": "fDefaultPoints:Food",
           "type": "slider",
           "text": "Default food points",
-          "help": "Used when no tier keyword or formlist matches.",
+          "help": "Used when a food is not recognised by Last Seed or SunHelm.",
           "valueOptions": {
             "min": 0.0,
             "max": 500.0,
@@ -472,9 +472,50 @@
           }
         },
         {
+          "type": "header",
+          "text": "Last Seed (detected automatically)"
+        },
+        {
+          "type": "text",
+          "text": "Restore amounts come from Last Seed",
+          "help": "Last Seed restore amounts (minor 10, major 30, superior 50, massive 70 by default) are read from Last Seed directly. No food tier sliders are needed for Last Seed."
+        },
+        {
+          "id": "fFatLossMinHungerLastSeed:Food",
+          "type": "slider",
+          "text": "Last Seed: minimum hunger for fat loss",
+          "help": "Last Seed hunger value at or above which fat decay and training burn reduce fat. 40 = Hungry, 60 = Very Hungry, 80 = Ravenous, 100 = Starving. Set 0 to always allow fat loss.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 120.0,
+            "step": 1.0,
+            "defaultValue": 40.0,
+            "sourceType": "ModSettingFloat",
+            "formatString": "{0}"
+          }
+        },
+        {
+          "type": "header",
+          "text": "SunHelm (detected automatically)"
+        },
+        {
+          "id": "fFatLossMinHungerSunHelm:Food",
+          "type": "slider",
+          "text": "SunHelm: minimum hunger for fat loss",
+          "help": "SunHelm hunger level at or above which fat decay and training burn reduce fat. 140 = Hungry. Set 0 to always allow fat loss.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 1000.0,
+            "step": 5.0,
+            "defaultValue": 140.0,
+            "sourceType": "ModSettingFloat",
+            "formatString": "{0}"
+          }
+        },
+        {
           "id": "fLightPoints:Food",
           "type": "slider",
-          "text": "Light food points",
+          "text": "SunHelm light food points",
           "valueOptions": {
             "min": 0.0,
             "max": 500.0,
@@ -487,7 +528,7 @@
         {
           "id": "fMediumPoints:Food",
           "type": "slider",
-          "text": "Medium food points",
+          "text": "SunHelm medium food points",
           "valueOptions": {
             "min": 0.0,
             "max": 500.0,
@@ -500,7 +541,7 @@
         {
           "id": "fHeavyPoints:Food",
           "type": "slider",
-          "text": "Heavy food points",
+          "text": "SunHelm heavy food points",
           "valueOptions": {
             "min": 0.0,
             "max": 500.0,
@@ -513,30 +554,12 @@
         {
           "id": "fSoupPoints:Food",
           "type": "slider",
-          "text": "Soup points",
+          "text": "SunHelm soup points",
           "valueOptions": {
             "min": 0.0,
             "max": 500.0,
             "step": 1.0,
             "defaultValue": 75.0,
-            "sourceType": "ModSettingFloat",
-            "formatString": "{0}"
-          }
-        },
-        {
-          "type": "header",
-          "text": "Fat loss"
-        },
-        {
-          "id": "fFatLossMinHunger:Food",
-          "type": "slider",
-          "text": "Minimum hunger for fat loss",
-          "help": "SunHelm hunger level at or above which fat decay and training burn reduce fat. 140 = Hungry. Set 0 to always allow fat loss.",
-          "valueOptions": {
-            "min": 0.0,
-            "max": 1000.0,
-            "step": 5.0,
-            "defaultValue": 140.0,
             "sourceType": "ModSettingFloat",
             "formatString": "{0}"
           }

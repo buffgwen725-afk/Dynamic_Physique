@@ -2,6 +2,7 @@
 
 #include "third_party/json.hpp"
 
+#include <RE/T/TESDataHandler.h>
 #include <SKSE/Logger.h>
 
 #include <algorithm>
@@ -99,6 +100,46 @@ namespace
         const auto key = std::string{ a_section } + "/" + a_key;
         const auto it = a_values.find(key);
         return it != a_values.end() ? std::addressof(it->second) : nullptr;
+    }
+
+    const char* providerName(DP::FoodProvider a_provider)
+    {
+        return a_provider == DP::FoodProvider::kLastSeed ? "lastseed" : "sunhelm";
+    }
+
+    void applyFoodProfile(DP::FoodSettings& a_food, DP::FoodProvider a_provider)
+    {
+        const auto& profile = a_provider == DP::FoodProvider::kLastSeed
+                                  ? a_food.lastSeedProfile
+                                  : a_food.sunHelmProfile;
+        a_food.provider = a_provider;
+        a_food.fatLossMinHunger = profile.fatLossMinHunger;
+        a_food.tiers = profile.tiers;
+    }
+
+    struct ProviderDetection
+    {
+        DP::FoodProvider provider{ DP::FoodProvider::kLastSeed };
+        bool             lastSeedLoaded{ false };
+        bool             sunHelmLoaded{ false };
+        bool             dataHandlerReady{ false };
+    };
+
+    ProviderDetection detectFoodProvider()
+    {
+        ProviderDetection detection;
+        auto* data = RE::TESDataHandler::GetSingleton();
+        if (!data) {
+            return detection;
+        }
+        detection.dataHandlerReady = true;
+        detection.lastSeedLoaded = data->LookupLoadedModByName("LastSeed.esp") != nullptr;
+        detection.sunHelmLoaded = data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
+        detection.provider = detection.lastSeedLoaded
+                                 ? DP::FoodProvider::kLastSeed
+                                 : (detection.sunHelmLoaded ? DP::FoodProvider::kSunHelm
+                                                            : DP::FoodProvider::kLastSeed);
+        return detection;
     }
 
     bool applyMCMOverrides(DP::Config& a_config)
@@ -203,7 +244,15 @@ namespace
         applyFloat("State", "fFatAbsorptionHours", a_config.state.fatAbsorptionHours, 0.0f, 168.0f);
 
         applyFloat("Food", "fDefaultPoints", a_config.food.defaultPoints, 0.0f, 5000.0f);
-        applyFloat("Food", "fFatLossMinHunger", a_config.food.fatLossMinHunger, 0.0f, 5000.0f);
+        const auto* thresholdKey = a_config.food.provider == DP::FoodProvider::kLastSeed
+                                       ? "fFatLossMinHungerLastSeed"
+                                       : "fFatLossMinHungerSunHelm";
+        if (iniValue(values, "Food", thresholdKey)) {
+            applyFloat("Food", thresholdKey, a_config.food.fatLossMinHunger, 0.0f, 5000.0f);
+        } else {
+            // Keep existing user settings from 1.1.0 and earlier working.
+            applyFloat("Food", "fFatLossMinHunger", a_config.food.fatLossMinHunger, 0.0f, 5000.0f);
+        }
         applyTier("fLightPoints", "light");
         applyTier("fMediumPoints", "medium");
         applyTier("fHeavyPoints", "heavy");
@@ -461,15 +510,25 @@ namespace DP
 
         a_config.state = StateSettings{};
 
-        a_config.food.provider = FoodProvider::kSunHelm;
+        a_config.food.provider = FoodProvider::kLastSeed;
+        a_config.food.autoProvider = true;
         a_config.food.defaultPoints = 0.0f;
-        a_config.food.fatLossMinHunger = 140.0f;
-        a_config.food.tiers = {
+        a_config.food.lastSeedProfile.fatLossMinHunger = 40.0f;
+        a_config.food.lastSeedProfile.tiers = {
+            { "minor", 10.0f, "_Seed_RestoreHungerMinorAmount", {}, { "_Seed_Food_RestoreHungerMinor" } },
+            { "major", 30.0f, "_Seed_RestoreHungerMajorAmount", {}, { "_Seed_Food_RestoreHungerMajor" } },
+            { "superior", 50.0f, "_Seed_RestoreHungerSuperiorAmount", {}, { "_Seed_Food_RestoreHungerSuperior" } },
+            { "massive", 70.0f, "_Seed_RestoreHungerMassiveAmount", {}, { "_Seed_Food_RestoreHungerMassive" } }
+        };
+        a_config.food.sunHelmProfile.fatLossMinHunger = 140.0f;
+        a_config.food.sunHelmProfile.tiers = {
             { "light", 40.0f, "", { "_SH_LightFoodKeyword" }, { "_SHFoodLightList" } },
             { "medium", 75.0f, "", { "_SH_MediumFoodKeyword" }, { "_SHFoodMediumList" } },
             { "heavy", 125.0f, "", { "_SH_HeavyFoodKeyword" }, { "_SHFoodHeavyList" } },
             { "soup", 75.0f, "", { "_SH_SoupKeyword" }, { "_SHSoupList" } }
         };
+        a_config.food.fatLossMinHunger = a_config.food.lastSeedProfile.fatLossMinHunger;
+        a_config.food.tiers = a_config.food.lastSeedProfile.tiers;
         a_config.food.ignoreKeywords = {
             "_SH_DrinkKeyword",
             "_SH_AlcoholDrinkKeyword",
@@ -769,21 +828,78 @@ namespace DP
             const auto& food = root.at("food");
             if (food.contains("provider") && food.at("provider").is_string()) {
                 const auto provider = food.at("provider").get<std::string>();
-                if (provider == "lastseed" || provider == "last_seed" || provider == "LastSeed") {
+                if (provider == "auto" || provider == "Auto") {
+                    loaded.food.autoProvider = true;
+                } else if (provider == "lastseed" || provider == "last_seed" || provider == "LastSeed") {
+                    loaded.food.autoProvider = false;
                     loaded.food.provider = FoodProvider::kLastSeed;
                 } else if (provider == "sunhelm" || provider == "SunHelm") {
+                    loaded.food.autoProvider = false;
                     loaded.food.provider = FoodProvider::kSunHelm;
                 } else {
-                    SKSE::log::warn("Config: unknown food.provider '{}'; using sunhelm", provider);
+                    SKSE::log::warn("Config: unknown food.provider '{}'; using automatic detection", provider);
                 }
             }
             readNumber(food, "food", "defaultPoints", loaded.food.defaultPoints);
-            readNumber(food, "food", "fatLossMinHunger", loaded.food.fatLossMinHunger);
             clampValue(loaded.food.defaultPoints, 0.0f, 5000.0f);
-            clampValue(loaded.food.fatLossMinHunger, 0.0f, 5000.0f);
-            if (food.contains("tiers")) {
-                parseTiers(food.at("tiers"), loaded.food.tiers);
+
+            const bool hasLegacyThreshold = food.contains("fatLossMinHunger");
+            float legacyThreshold = loaded.food.fatLossMinHunger;
+            if (hasLegacyThreshold) {
+                readNumber(food, "food", "fatLossMinHunger", legacyThreshold);
+                clampValue(legacyThreshold, 0.0f, 5000.0f);
             }
+
+            const bool hasLegacyTiers = food.contains("tiers");
+            std::vector<FoodTier> legacyTiers = loaded.food.tiers;
+            if (hasLegacyTiers) {
+                parseTiers(food.at("tiers"), legacyTiers);
+            }
+
+            bool hasProfiles = false;
+            if (food.contains("profiles") && food.at("profiles").is_object()) {
+                hasProfiles = true;
+                const auto& profiles = food.at("profiles");
+
+                const auto parseProfile = [&](const char* a_key, FoodProfile& a_profile) {
+                    if (!profiles.contains(a_key) || !profiles.at(a_key).is_object()) {
+                        return;
+                    }
+                    const auto& profile = profiles.at(a_key);
+                    readNumber(profile, "food.profiles", "fatLossMinHunger", a_profile.fatLossMinHunger);
+                    clampValue(a_profile.fatLossMinHunger, 0.0f, 5000.0f);
+                    if (profile.contains("tiers")) {
+                        parseTiers(profile.at("tiers"), a_profile.tiers);
+                    }
+                };
+
+                parseProfile("lastseed", loaded.food.lastSeedProfile);
+                parseProfile("sunhelm", loaded.food.sunHelmProfile);
+            }
+
+            if (hasProfiles) {
+                if (loaded.food.autoProvider) {
+                    applyFoodProfile(loaded.food, FoodProvider::kLastSeed);
+                } else {
+                    applyFoodProfile(loaded.food, loaded.food.provider);
+                }
+            } else {
+                if (hasLegacyThreshold) {
+                    loaded.food.fatLossMinHunger = legacyThreshold;
+                }
+                if (hasLegacyTiers) {
+                    loaded.food.tiers = std::move(legacyTiers);
+                }
+                if (loaded.food.autoProvider) {
+                    // An automatic config without profiles uses its top-level
+                    // tiers for whichever provider is detected at data load.
+                    loaded.food.lastSeedProfile.fatLossMinHunger = loaded.food.fatLossMinHunger;
+                    loaded.food.lastSeedProfile.tiers = loaded.food.tiers;
+                    loaded.food.sunHelmProfile.fatLossMinHunger = loaded.food.fatLossMinHunger;
+                    loaded.food.sunHelmProfile.tiers = loaded.food.tiers;
+                }
+            }
+
             auto parseStringArray = [](const Json& a_array, std::vector<std::string>& a_out) {
                 if (!a_array.is_array()) {
                     return;
@@ -909,7 +1025,7 @@ namespace DP
         }
 
         SKSE::log::info("Config: loaded {} (provider={})", path.string(),
-            loaded.food.provider == FoodProvider::kLastSeed ? "lastseed" : "sunhelm");
+            loaded.food.autoProvider ? "auto" : providerName(loaded.food.provider));
         SKSE::log::info("Config: body female {}+{} sliders, male {}+{} sliders; face {}+{}; npc rolls {} [{:.2f}, {:.2f}] fat [{:.2f}, {:.2f}] muscle",
             loaded.body.female.fat.size(), loaded.body.female.muscle.size(),
             loaded.body.male.fat.size(), loaded.body.male.muscle.size(),
@@ -921,6 +1037,63 @@ namespace DP
         g_baseConfig = loaded;
         applyMCMOverrides(loaded);
         g_config = std::move(loaded);
+        return true;
+    }
+
+    bool Config::ResolveProvider()
+    {
+        const auto detection = detectFoodProvider();
+        if (!detection.dataHandlerReady) {
+            return false;
+        }
+
+        const bool autoDetected = g_baseConfig.food.autoProvider;
+        auto selected = detection.provider;
+        if (!autoDetected) {
+            selected = g_baseConfig.food.provider;
+            const bool configuredLoaded = selected == FoodProvider::kLastSeed
+                                              ? detection.lastSeedLoaded
+                                              : detection.sunHelmLoaded;
+            if (configuredLoaded) {
+                // Explicit provider config: its tiers were already applied by Load().
+                return false;
+            }
+            const auto fallback = selected == FoodProvider::kLastSeed
+                                      ? FoodProvider::kSunHelm
+                                      : FoodProvider::kLastSeed;
+            const bool fallbackLoaded = fallback == FoodProvider::kLastSeed
+                                            ? detection.lastSeedLoaded
+                                            : detection.sunHelmLoaded;
+            if (!fallbackLoaded) {
+                SKSE::log::warn(
+                    "Config: configured provider={} is not loaded and no fallback provider was found",
+                    providerName(selected));
+                return false;
+            }
+            SKSE::log::warn("Config: configured provider={} is not loaded; switching to {}",
+                providerName(selected), providerName(fallback));
+            selected = fallback;
+        }
+
+        applyFoodProfile(g_baseConfig.food, selected);
+
+        if (autoDetected && !detection.lastSeedLoaded && !detection.sunHelmLoaded) {
+            SKSE::log::warn(
+                "Config: no supported survival provider plugin detected "
+                "(LastSeed.esp=no, SunHelmSurvival.esp=no); using Last Seed defaults");
+        } else if (autoDetected && detection.lastSeedLoaded && detection.sunHelmLoaded) {
+            SKSE::log::warn(
+                "Config: both LastSeed.esp and SunHelmSurvival.esp are loaded; using lastseed");
+        }
+        SKSE::log::info(
+            "Config: detected survival provider={} (LastSeed.esp loaded={}, SunHelmSurvival.esp loaded={})",
+            providerName(selected),
+            detection.lastSeedLoaded ? "yes" : "no",
+            detection.sunHelmLoaded ? "yes" : "no");
+
+        Config updated = g_baseConfig;
+        applyMCMOverrides(updated);
+        g_config = std::move(updated);
         return true;
     }
 

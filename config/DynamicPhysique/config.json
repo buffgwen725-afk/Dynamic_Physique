@@ -14,50 +14,8 @@
     "fatAbsorptionHours": 8.0
   },
   "food": {
-    "provider": "sunhelm",
+    "provider": "auto",
     "defaultPoints": 0.0,
-    "tiers": [
-      {
-        "name": "light",
-        "points": 40.0,
-        "keywords": [
-          "_SH_LightFoodKeyword"
-        ],
-        "formLists": [
-          "_SHFoodLightList"
-        ]
-      },
-      {
-        "name": "medium",
-        "points": 75.0,
-        "keywords": [
-          "_SH_MediumFoodKeyword"
-        ],
-        "formLists": [
-          "_SHFoodMediumList"
-        ]
-      },
-      {
-        "name": "heavy",
-        "points": 125.0,
-        "keywords": [
-          "_SH_HeavyFoodKeyword"
-        ],
-        "formLists": [
-          "_SHFoodHeavyList"
-        ]
-      },
-      {
-        "name": "soup",
-        "points": 75.0,
-        "keywords": [
-          "_SH_SoupKeyword"
-        ],
-        "formLists": [
-          "_SHSoupList"
-        ]
-      }
-    ],
     "ignoreKeywords": [
       "_SH_DrinkKeyword",
       "_SH_AlcoholDrinkKeyword",
@@ -70,7 +28,90 @@
       "_SHAlcoholList"
     ],
     "itemOverrides": {},
-    "fatLossMinHunger": 140.0
+    "profiles": {
+      "lastseed": {
+        "fatLossMinHunger": 40.0,
+        "tiers": [
+          {
+            "name": "minor",
+            "points": 10.0,
+            "amountGlobal": "_Seed_RestoreHungerMinorAmount",
+            "formLists": [
+              "_Seed_Food_RestoreHungerMinor"
+            ]
+          },
+          {
+            "name": "major",
+            "points": 30.0,
+            "amountGlobal": "_Seed_RestoreHungerMajorAmount",
+            "formLists": [
+              "_Seed_Food_RestoreHungerMajor"
+            ]
+          },
+          {
+            "name": "superior",
+            "points": 50.0,
+            "amountGlobal": "_Seed_RestoreHungerSuperiorAmount",
+            "formLists": [
+              "_Seed_Food_RestoreHungerSuperior"
+            ]
+          },
+          {
+            "name": "massive",
+            "points": 70.0,
+            "amountGlobal": "_Seed_RestoreHungerMassiveAmount",
+            "formLists": [
+              "_Seed_Food_RestoreHungerMassive"
+            ]
+          }
+        ]
+      },
+      "sunhelm": {
+        "fatLossMinHunger": 140.0,
+        "tiers": [
+          {
+            "name": "light",
+            "points": 40.0,
+            "keywords": [
+              "_SH_LightFoodKeyword"
+            ],
+            "formLists": [
+              "_SHFoodLightList"
+            ]
+          },
+          {
+            "name": "medium",
+            "points": 75.0,
+            "keywords": [
+              "_SH_MediumFoodKeyword"
+            ],
+            "formLists": [
+              "_SHFoodMediumList"
+            ]
+          },
+          {
+            "name": "heavy",
+            "points": 125.0,
+            "keywords": [
+              "_SH_HeavyFoodKeyword"
+            ],
+            "formLists": [
+              "_SHFoodHeavyList"
+            ]
+          },
+          {
+            "name": "soup",
+            "points": 75.0,
+            "keywords": [
+              "_SH_SoupKeyword"
+            ],
+            "formLists": [
+              "_SHSoupList"
+            ]
+          }
+        ]
+      }
+    }
   },
   "exercise": {
     "skills": {

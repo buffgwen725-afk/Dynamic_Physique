@@ -8,16 +8,15 @@
 #   dist/DynamicPhysique-<version>.zip
 #   dist/DynamicPhysique-<version>/
 #
-# The ZIP is a FOMOD installer that asks SunHelm or Last Seed. Both variants
-# are stored under variants/<provider>/ and the FOMOD copies the chosen one to
-# the final paths.
+# One config is shipped for both Last Seed and SunHelm; the DLL detects the
+# loaded survival provider in game. The FOMOD only installs the required files.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="${1:-1.1.0}"
+VERSION="${1:-1.1.1}"
 ZIP="${ZIP_ROOT:-/home/christian/dev/tools/zip-root}/usr/bin/zip"
 DLL="$ROOT/build/linux-clangcl/Dynamic_Physique.dll"
 
@@ -29,11 +28,9 @@ fi
 for required in \
     data/Magelight/DynamicPhysique/views/hud/index.html \
     config/DynamicPhysique/config.json \
-    config/DynamicPhysique/config.lastseed.json \
+    config/DynamicPhysique/config.schema.json \
     config/DynamicPhysique/mcm/config.json \
-    config/DynamicPhysique/mcm/config.lastseed.json \
     config/DynamicPhysique/mcm/settings.ini \
-    config/DynamicPhysique/mcm/settings.lastseed.ini \
     data/Scripts/DPH_MCM.pex \
     data/Scripts/DPH_Native.pex; do
     if [[ ! -f "$ROOT/$required" ]]; then
@@ -44,13 +41,18 @@ done
 
 python3 "$ROOT/scripts/build-esp.py" "$ROOT/DynamicPhysique.esp"
 python3 "$ROOT/scripts/validate-esp.py" "$ROOT/DynamicPhysique.esp"
+python3 "$ROOT/scripts/validate-configs.py"
 
 OUT="$ROOT/dist/DynamicPhysique-$VERSION"
 rm -rf "$OUT"
 mkdir -p "$OUT/SKSE/Plugins/DynamicPhysique"
+mkdir -p "$OUT/MCM/Config/DynamicPhysique"
 
 cp "$DLL" "$OUT/SKSE/Plugins/DynamicPhysique.dll"
+cp "$ROOT/config/DynamicPhysique/config.json" "$OUT/SKSE/Plugins/DynamicPhysique/config.json"
 cp "$ROOT/config/DynamicPhysique/config.schema.json" "$OUT/SKSE/Plugins/DynamicPhysique/config.schema.json"
+cp "$ROOT/config/DynamicPhysique/mcm/config.json" "$OUT/MCM/Config/DynamicPhysique/config.json"
+cp "$ROOT/config/DynamicPhysique/mcm/settings.ini" "$OUT/MCM/Config/DynamicPhysique/settings.ini"
 cp "$ROOT/README.md" "$OUT/README.md"
 cp "$ROOT/CHANGELOG.md" "$OUT/CHANGELOG.md"
 cp "$ROOT/LICENSE" "$OUT/LICENSE"
@@ -70,20 +72,6 @@ cp "$ROOT/licenses/CommonLibSSE-NG-COPYING.txt" "$OUT/licenses/CommonLibSSE-NG-C
 cp "$ROOT/licenses/CommonLibSSE-NG-EXCEPTIONS.md" "$OUT/licenses/CommonLibSSE-NG-EXCEPTIONS.md"
 cp "$ROOT/fomod/info.xml" "$OUT/fomod/info.xml"
 cp "$ROOT/fomod/ModuleConfig.xml" "$OUT/fomod/ModuleConfig.xml"
-
-# SunHelm variant.
-mkdir -p "$OUT/variants/sunhelm/SKSE/Plugins/DynamicPhysique" \
-         "$OUT/variants/sunhelm/MCM/Config/DynamicPhysique"
-cp "$ROOT/config/DynamicPhysique/config.json" "$OUT/variants/sunhelm/SKSE/Plugins/DynamicPhysique/config.json"
-cp "$ROOT/config/DynamicPhysique/mcm/config.json" "$OUT/variants/sunhelm/MCM/Config/DynamicPhysique/config.json"
-cp "$ROOT/config/DynamicPhysique/mcm/settings.ini" "$OUT/variants/sunhelm/MCM/Config/DynamicPhysique/settings.ini"
-
-# Last Seed variant.
-mkdir -p "$OUT/variants/lastseed/SKSE/Plugins/DynamicPhysique" \
-         "$OUT/variants/lastseed/MCM/Config/DynamicPhysique"
-cp "$ROOT/config/DynamicPhysique/config.lastseed.json" "$OUT/variants/lastseed/SKSE/Plugins/DynamicPhysique/config.json"
-cp "$ROOT/config/DynamicPhysique/mcm/config.lastseed.json" "$OUT/variants/lastseed/MCM/Config/DynamicPhysique/config.json"
-cp "$ROOT/config/DynamicPhysique/mcm/settings.lastseed.ini" "$OUT/variants/lastseed/MCM/Config/DynamicPhysique/settings.ini"
 
 rm -f "$ROOT/dist/DynamicPhysique-$VERSION.zip"
 (

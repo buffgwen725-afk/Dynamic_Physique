@@ -27,7 +27,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 - Skyrim SE 1.5.97, Skyrim AE 1.6.x/1.7.x, or Skyrim VR.
 - [SKSE64](https://skse.silverlock.org/) and Address Library for SKSE Plugins (or VR Address Library).
 - [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19281) with body morphs enabled (`bEnableBodyMorph=1`, additive mode `iBodyMorphMode=0`).
-- One supported food and hunger mod, selected during installation:
+- One supported food and hunger mod, detected automatically in game:
   - **Last Seed** — recommended. Works with Last Seed 5.3 and Last Seed 2026 1.4.x, regular or ESL builds.
   - **SunHelm** — supported alternative.
 - **UIHOLD - Mod settings** or **SkyUI + MCM Helper** to open the in-game settings.
@@ -41,12 +41,12 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.0.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
-2. Install it with your mod manager (MO2, Vortex or Modhold). The FOMOD installer asks whether you use **Last Seed** or **SunHelm** and installs the matching setup.
-3. Make sure `DynamicPhysique.esp` is enabled.
+1. Download `DynamicPhysique-1.1.1.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
+3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
 
-If you prefer to install manually, copy `DynamicPhysique.esp`, `SKSE/Plugins/DynamicPhysique.dll`, `SKSE/Plugins/DynamicPhysique/config.schema.json`, the docs and the licenses into `Data/`. Then copy the contents of `variants/lastseed/` or `variants/sunhelm/` into `Data/` to install the matching `config.json` and MCM files.
+If you prefer to install manually, copy the contents of the ZIP into `Data/` (keeping its `SKSE/`, `Scripts/`, `MCM/` and `Magelight/` folders). The log reports `Config: detected survival provider=...` once the game data has loaded.
 
 ## In-game settings
 
@@ -54,7 +54,7 @@ Open the menu from **UIHOLD → Mod configuration → Dynamic Physique**, or fro
 
 - **Progression** — NPC roll enable/disable and **Reroll all NPCs** controls, plus fat gain and absorption speed, muscle gain from training and food, training burn, daily training limit, skill weights, body morph scaling and decay.
 - **Stats** — your current progress: fat and muscle stages, fat digesting, muscle waiting for sleep, training points today, hunger, Weight and survival provider. The values refresh when you open the menu.
-- **Food** — default food points and the minimum hunger needed for fat loss. With SunHelm you can also set each food tier; with Last Seed the restore amounts come directly from Last Seed.
+- **Food** — default food points, separate Last Seed and SunHelm minimum hunger thresholds for fat loss, and the SunHelm tier point sliders. The active survival mod is detected automatically; with Last Seed the restore amounts come directly from Last Seed.
 - **Face Morphs** — how strongly fat changes your face, how often updates are applied, and how large a change is needed before updating.
 - **HUD Widgets** — enable or disable the Magelight widgets, choose which icons and percentage labels to show, and adjust their position and scale. The widgets start enabled at the bottom right.
 - **Timing** — performance settings for body updates and the mod's update interval.
@@ -85,11 +85,10 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 - **The MCM does not appear:** make sure `DynamicPhysique.esp` is enabled and that UIHOLD or SkyUI + MCM Helper is installed.
 - **The HUD widgets are missing:** make sure Magelight UI is installed, `Enable HUD widgets` is on in HUD Widgets, `Data/Magelight/DynamicPhysique/views/hud/index.html` is present, and restart the game after installing.
 - **Stats look out of date:** close and reopen the MCM; the page refreshes when opened.
-- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `dfm_status` in the console to see the active provider and hunger.
+- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded).
 - **Fat does not go down:** fat loss only happens at or above the minimum hunger for fat loss (Last Seed: 40 = Hungry; SunHelm: 140 by default).
 - **Face changes are too strong or too subtle:** adjust `Maximum face delta` on Face Morphs.
 - **The body does not change:** check that your body was built with BodySlide morphs and that RaceMenu body morphs are enabled.
-- **You picked the wrong survival mod during installation:** reinstall the ZIP and choose the other option. If files were overwritten, delete `MCM/Settings/DynamicPhysique.ini` before reinstalling so the new defaults are used.
 - **Reporting a problem:** the log is at `Documents/My Games/Skyrim Special Edition/SKSE/Dynamic_Physique.log`.
 
 ## Compatibility and notes
@@ -97,7 +96,9 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 - Supports female 3BA/CBBE and male HIMBO body morphs by default. Other body variants can be edited in the JSON if needed.
 - Face changes use face morph sliders from vanilla, RaceMenu, ECE and EFM. Sculpt edits and custom geometry are not changed.
 - Last Seed 5.3 and Last Seed 2026 1.4.x (regular and ESL) use the same hunger, food restore values and food lists, which Dynamic Physique reads directly.
-- SunHelm is supported as an alternative. Without an active survival provider, food does not add fat unless configured, and fat loss is always allowed.
+- SunHelm is supported as an alternative. The provider is detected in game from the loaded `LastSeed.esp` or `SunHelmSurvival.esp` plugin. Without an active survival provider, food does not add fat unless configured, and fat loss is always allowed.
+- Skyrim VR requires SKSEVR and VR Address Library. `DynamicPhysique.esp` is ESL-flagged; vanilla Skyrim VR ignores the ESL flag and loads it as a regular plugin, taking one normal plugin slot. Skyrim VR ESL Support makes it load as a light plugin.
+- Extended face morphs use RaceMenu's `FaceMorph` interface when it is available; with RaceMenu versions that do not provide it, extended morphs are skipped and vanilla face morphs and body morphs still work.
 - Survival Mode's food and hunger are not used.
 - Every humanoid NPC base is rolled once per playthrough and stored as a single list in the co-save. Creatures, children and the player are excluded. NPCs only keep their rolled fat and muscle values; they do not have food, training, decay or pending progress. NPC faces are not changed.
 - The in-game menu requires UIHOLD or SkyUI + MCM Helper.

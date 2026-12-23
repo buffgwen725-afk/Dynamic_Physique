@@ -27,6 +27,7 @@ namespace
             break;
 
         case SKSE::MessagingInterface::kDataLoaded:
+            DP::Config::ResolveProvider();
             DP::RaceMenu::RequestInterfaces();
             DP::DebugCommands::Register();
             DP::Events::Register();
@@ -67,7 +68,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     SKSE::log::init();
 
-    SKSE::log::info("DynamicPhysique: loading plugin v1.1.0");
+    SKSE::log::info("DynamicPhysique: loading plugin v1.1.1");
 
     DP::Config::Load();
     DP::Tick::Install();

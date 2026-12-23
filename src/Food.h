@@ -9,7 +9,7 @@ namespace DP::Food
 {
     [[nodiscard]] bool IsFood(RE::TESForm* a_form);
 
-    // Food points for the configured provider (SunHelm or Last Seed).
+    // Food points for the detected provider (SunHelm or Last Seed).
     // Returns 0 if the form is not food or provides no points.
     [[nodiscard]] float PointsFor(RE::TESForm* a_form);
 

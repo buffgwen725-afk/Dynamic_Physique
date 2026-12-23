@@ -55,15 +55,24 @@ namespace DP
         float fatAbsorptionHours{ 8.0f };
     };
 
+    struct FoodProfile
+    {
+        float                 fatLossMinHunger{ 0.0f };
+        std::vector<FoodTier> tiers;
+    };
+
     struct FoodSettings
     {
-        FoodProvider                            provider{ FoodProvider::kSunHelm };
+        FoodProvider                            provider{ FoodProvider::kLastSeed };
+        bool                                    autoProvider{ true };
         float                                   defaultPoints{ 0.0f };
-        float                                   fatLossMinHunger{ 140.0f };
+        float                                   fatLossMinHunger{ 40.0f };
         std::vector<FoodTier>                   tiers;
         std::vector<std::string>                ignoreKeywords;
         std::vector<std::string>                ignoreFormLists;
         std::unordered_map<std::string, float>  itemOverrides;
+        FoodProfile                             lastSeedProfile;
+        FoodProfile                             sunHelmProfile;
     };
 
     struct ExerciseSettings
@@ -128,6 +137,7 @@ namespace DP
     {
     public:
         static bool Load();
+        static bool ResolveProvider();
         static void ReloadMCM();
         static const Config& Get();
 

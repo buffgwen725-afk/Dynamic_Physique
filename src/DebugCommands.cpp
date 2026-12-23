@@ -184,6 +184,7 @@ namespace
     bool reload(RE::TESObjectREFR*, const char*)
     {
         DP::Config::Load();
+        DP::Config::ResolveProvider();
         DP::Food::ResetHungerSample();
         DP::BodyMorphs::Clear();
         DP::FaceMorphs::Clear();

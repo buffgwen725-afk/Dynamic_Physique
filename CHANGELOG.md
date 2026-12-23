@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1.1 — 2026-12-23
+
+- **Automatic survival provider detection in game.** The FOMOD no longer asks
+  whether you use Last Seed or SunHelm and no longer ships separate variants.
+  A single `config.json`, MCM config and `settings.ini` are installed. At data
+  load the DLL checks for `LastSeed.esp` and `SunHelmSurvival.esp` and selects
+  the matching food tiers, hunger scale and fat-loss threshold automatically.
+  The log reports `Config: detected survival provider=...`.
+- Existing 1.1.0 configs with `"provider": "lastseed"` or `"sunhelm"` and
+  top-level `tiers` still work. Existing `MCM/Settings/DynamicPhysique.ini`
+  values are preserved; the old `fFatLossMinHunger` key is still read when the
+  new provider-specific keys are absent.
+- Fixed the Last Seed MCM config showing `SunHelm` as the default Stats
+  provider. The Stats provider now starts as `Auto` and updates to
+  `Last Seed` or `SunHelm` from the detected provider.
+- The Food MCM page now shows provider-neutral default food points, separate
+  Last Seed and SunHelm fat-loss thresholds, and the SunHelm tier sliders
+  (used when SunHelm is loaded).
+- Added `scripts/validate-configs.py` to verify the unified config, profiles,
+  MCM pages and settings before packaging.
+- Verified game-version compatibility with successful multi-runtime, SE-only,
+  AE-only and VR-only builds. Documented that the ESL-flagged ESP loads as a
+  normal plugin in vanilla VR (or as light with Skyrim VR ESL Support) and that
+  missing RaceMenu `FaceMorph` support skips extended face morphs gracefully.
+
 ## 1.1.0 — 2026-12-23
 
 - Added fixed random fat and muscle rolls for all humanoid NPCs. The initial
