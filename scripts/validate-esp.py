@@ -4,7 +4,8 @@
 Runs without xEdit or Skyrim. Checks:
 - That the only master is Skyrim.esm and that the plugin is a light ESP (ESL).
 - That there is a single DFM_MCMQuest quest.
-- That the VMAD has the MCM_ConfigBase script with ModName and Pages.
+- That the VMAD has the MCM_ConfigBase script with ModName and Pages and the
+  DPH_MCM helper script.
 - That the PlayerAlias alias uses SKI_PlayerLoadGameAlias and points to PlayerRef.
 - That the quest flags are Start Game Enabled, Starts Enabled and Run Once.
 """
@@ -288,7 +289,7 @@ def validate(path: Path) -> None:
     vmad = parse_vmad(by_signature[b"VMAD"][0])
     need(vmad["version"] == 5, f"Unexpected VMAD.Version: {vmad['version']}")
     need(vmad["object_format"] == 2, f"Unexpected VMAD.ObjectFormat: {vmad['object_format']}")
-    need(len(vmad["scripts"]) == 1, f"VMAD: expected 1 script but found {len(vmad['scripts'])}")
+    need(len(vmad["scripts"]) == 2, f"VMAD: expected 2 scripts but found {len(vmad['scripts'])}")
 
     script = vmad["scripts"][0]
     need(script["name"] == "MCM_ConfigBase", f"Unexpected script: {script['name']!r}")
@@ -301,6 +302,11 @@ def validate(path: Path) -> None:
     need(props["Pages"]["type"] == 12, "Pages must be Array of String")
     need(props["Pages"]["status"] == 1, "Pages must be Edited")
     need(props["Pages"]["value"] == PAGES, f"Unexpected Pages: {props['Pages']['value']}")
+
+    helper = vmad["scripts"][1]
+    need(helper["name"] == "DPH_MCM", f"Unexpected helper script: {helper['name']!r}")
+    need(helper["status"] == 0, f"Unexpected helper script flags: {helper['status']}")
+    need(helper["properties"] == [], "Helper script must have no properties")
 
     need(vmad["fragment_unknown"] == 2, f"Unexpected Fragments.Unknown: {vmad['fragment_unknown']}")
     need(vmad["fragment_count"] == 0, f"Unexpected Fragments.FragmentCount: {vmad['fragment_count']}")
@@ -323,7 +329,7 @@ def validate(path: Path) -> None:
     print(f"  Fixed FormID: 0x{QUEST_FIXED_FORMID:08X}")
     print(f"  Masters: Skyrim.esm")
     print(f"  Quest: {edid} ({full})")
-    print(f"  VMAD: {script['name']} ModName={props['ModName']['value']!r} Pages={PAGES}")
+    print(f"  VMAD: {script['name']} ModName={props['ModName']['value']!r} Pages={PAGES}; helper={helper['name']}")
     print(f"  Alias: {alid} -> PlayerRef, script {alias_script['name']}")
 
 

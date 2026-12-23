@@ -231,6 +231,8 @@ namespace
         applyBool("Compat", "bObeyRaceMenuOpen", a_config.compat.obeyRaceMenuOpen);
         applyBool("Compat", "bLogMissingMorphs", a_config.compat.logMissingMorphs);
 
+        applyBool("NPC", "bEnableNpcRolls", a_config.npc.enabled);
+
         applyBool("HUD", "bShowHud", a_config.hud.showHud);
         applyBool("HUD", "bShowFat", a_config.hud.showFat);
         applyBool("HUD", "bShowMuscle", a_config.hud.showMuscle);
@@ -690,6 +692,7 @@ namespace DP
 
         a_config.compat = CompatSettings{};
         a_config.hud = HudSettings{};
+        a_config.npc = NpcSettings{};
     }
 
     std::filesystem::path Config::Path()
@@ -886,12 +889,34 @@ namespace DP
             readBool(compat, "compat", "logMissingMorphs", loaded.compat.logMissingMorphs);
         }
 
+        if (root.contains("npc") && root.at("npc").is_object()) {
+            const auto& npc = root.at("npc");
+            readBool(npc, "npc", "enabled", loaded.npc.enabled);
+            readNumber(npc, "npc", "fatMin", loaded.npc.fatMin);
+            readNumber(npc, "npc", "fatMax", loaded.npc.fatMax);
+            readNumber(npc, "npc", "muscleMin", loaded.npc.muscleMin);
+            readNumber(npc, "npc", "muscleMax", loaded.npc.muscleMax);
+        }
+        clampValue(loaded.npc.fatMin, 0.0f, 1.0f);
+        clampValue(loaded.npc.fatMax, 0.0f, 1.0f);
+        clampValue(loaded.npc.muscleMin, 0.0f, 1.0f);
+        clampValue(loaded.npc.muscleMax, 0.0f, 1.0f);
+        if (loaded.npc.fatMin > loaded.npc.fatMax) {
+            std::swap(loaded.npc.fatMin, loaded.npc.fatMax);
+        }
+        if (loaded.npc.muscleMin > loaded.npc.muscleMax) {
+            std::swap(loaded.npc.muscleMin, loaded.npc.muscleMax);
+        }
+
         SKSE::log::info("Config: loaded {} (provider={})", path.string(),
             loaded.food.provider == FoodProvider::kLastSeed ? "lastseed" : "sunhelm");
-        SKSE::log::info("Config: body female {}+{} sliders, male {}+{} sliders; face {}+{}",
+        SKSE::log::info("Config: body female {}+{} sliders, male {}+{} sliders; face {}+{}; npc rolls {} [{:.2f}, {:.2f}] fat [{:.2f}, {:.2f}] muscle",
             loaded.body.female.fat.size(), loaded.body.female.muscle.size(),
             loaded.body.male.fat.size(), loaded.body.male.muscle.size(),
-            loaded.face.fat.size(), loaded.face.extended.size());
+            loaded.face.fat.size(), loaded.face.extended.size(),
+            loaded.npc.enabled ? "enabled" : "disabled",
+            loaded.npc.fatMin, loaded.npc.fatMax,
+            loaded.npc.muscleMin, loaded.npc.muscleMax);
 
         g_baseConfig = loaded;
         applyMCMOverrides(loaded);

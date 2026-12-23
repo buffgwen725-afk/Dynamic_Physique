@@ -2,6 +2,7 @@
 
 #include "BodyMorphs.h"
 #include "FaceMorphs.h"
+#include "NpcMorphs.h"
 #include "State.h"
 #include "Tick.h"
 
@@ -17,7 +18,7 @@ namespace
 {
     constexpr std::uint32_t kPluginUID = 0x44504859;  // DPHY
     constexpr std::uint32_t kRecordType = 0x44504831; // DPH1
-    constexpr std::uint32_t kRecordVersion = 2;
+    constexpr std::uint32_t kRecordVersion = 3;
     constexpr std::uint32_t kMinRecordVersion = 1;
 
 #pragma pack(push, 1)
@@ -90,8 +91,21 @@ namespace
         };
         a_interface->WriteRecordData(pending.data(), static_cast<std::uint32_t>(pending.size() * sizeof(float)));
 
-        SKSE::log::info("Serialization: state saved (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={})",
-            snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle, extendedCount);
+        // NPC roll table (version 3): one fixed fat/muscle pair per humanoid
+        // NPC base FormID.
+        const auto npcRolls = DP::NpcMorphs::SnapshotRolls();
+        const auto npcCount = static_cast<std::uint32_t>(npcRolls.size());
+        a_interface->WriteRecordData(npcCount);
+        for (const auto& [baseID, roll] : npcRolls) {
+            a_interface->WriteRecordData(baseID);
+            a_interface->WriteRecordData(roll.fat);
+            a_interface->WriteRecordData(roll.muscle);
+        }
+
+        SKSE::log::info(
+            "Serialization: state saved (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={}, npcRolls={})",
+            snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle,
+            extendedCount, npcCount);
     }
 
     void loadCallback(SKSE::SerializationInterface* a_interface)
@@ -111,7 +125,7 @@ namespace
 
             // Reading the declared size lets future versions add fields
             // without breaking loading of older records.
-            constexpr std::uint32_t kMaxRecordBytes = 4096;
+            constexpr std::uint32_t kMaxRecordBytes = 8 * 1024 * 1024;
             if (length < sizeof(PersistedState) || length > kMaxRecordBytes) {
                 SKSE::log::error("Serialization: unexpected record size ({})", length);
                 continue;
@@ -177,18 +191,64 @@ namespace
             if (persisted.version >= 2 && buffer.size() >= offset + 3 * sizeof(float)) {
                 std::array<float, 3> pending{};
                 std::memcpy(pending.data(), buffer.data() + offset, pending.size() * sizeof(float));
+                offset += pending.size() * sizeof(float);
                 snapshot.pendingFat = pending[0];
                 snapshot.pendingFatHoursLeft = pending[1];
                 snapshot.pendingMuscle = pending[2];
             }
 
+            // Optional NPC roll block (version 3+ records).
+            DP::NpcMorphs::RollMap npcRolls;
+            if (persisted.version >= 3 && buffer.size() >= offset + sizeof(std::uint32_t)) {
+                std::uint32_t npcCount{ 0 };
+                std::memcpy(&npcCount, buffer.data() + offset, sizeof(npcCount));
+                offset += sizeof(npcCount);
+
+                constexpr std::size_t kNpcEntryBytes =
+                    sizeof(std::uint32_t) + 2 * sizeof(float);
+                const auto availableEntries =
+                    (buffer.size() > offset ? buffer.size() - offset : 0) / kNpcEntryBytes;
+                if (npcCount > availableEntries) {
+                    SKSE::log::warn(
+                        "Serialization: NPC roll block declares {} entries but only {} fit; reading what is available",
+                        npcCount, availableEntries);
+                    npcCount = static_cast<std::uint32_t>(availableEntries);
+                }
+
+                for (std::uint32_t i = 0; i < npcCount; ++i) {
+                    std::uint32_t storedID{ 0 };
+                    float fat{ 0.0f };
+                    float muscle{ 0.0f };
+                    std::memcpy(&storedID, buffer.data() + offset, sizeof(storedID));
+                    offset += sizeof(storedID);
+                    std::memcpy(&fat, buffer.data() + offset, sizeof(fat));
+                    offset += sizeof(fat);
+                    std::memcpy(&muscle, buffer.data() + offset, sizeof(muscle));
+                    offset += sizeof(muscle);
+
+                    RE::FormID resolvedID = storedID;
+                    RE::FormID mappedID = 0;
+                    if (a_interface->ResolveFormID(storedID, mappedID)) {
+                        resolvedID = mappedID;
+                    } else {
+                        continue;
+                    }
+                    npcRolls.emplace(
+                        static_cast<std::uint32_t>(resolvedID),
+                        DP::NpcMorphs::Roll{ fat, muscle });
+                }
+            }
+
             DP::State::Get().Restore(snapshot);
+            DP::NpcMorphs::RestoreRolls(npcRolls);
             DP::BodyMorphs::ResetCache();
             DP::FaceMorphs::ResetCache();
             DP::Tick::OnLoadGame();
 
-            SKSE::log::info("Serialization: state loaded (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={})",
-                snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle, snapshot.extendedFaceDelta.size());
+            SKSE::log::info(
+                "Serialization: state loaded (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={}, npcRolls={})",
+                snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle,
+                snapshot.extendedFaceDelta.size(), npcRolls.size());
         }
     }
 
@@ -196,6 +256,7 @@ namespace
     {
         (void)a_interface;
         DP::State::Get().Reset();
+        DP::NpcMorphs::Reset();
         DP::BodyMorphs::ResetCache();
         DP::FaceMorphs::ResetCache();
         DP::Tick::OnLoadGame();

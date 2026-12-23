@@ -6,16 +6,20 @@
 #include "FaceMorphs.h"
 #include "Food.h"
 #include "McmStats.h"
+#include "NpcMorphs.h"
 #include "RaceMenu.h"
 #include "State.h"
 #include "Tick.h"
 #include "Widgets.h"
 
+#include <RE/A/Actor.h>
 #include <RE/C/Calendar.h>
 #include <RE/M/MenuOpenCloseEvent.h>
 #include <RE/P/PlayerCharacter.h>
 #include <RE/S/SkillIncrease.h>
 #include <RE/S/ScriptEventSourceHolder.h>
+#include <RE/T/TESCellAttachDetachEvent.h>
+#include <RE/T/TESCellFullyLoadedEvent.h>
 #include <RE/T/TESDataHandler.h>
 #include <RE/T/TESEquipEvent.h>
 #include <RE/T/TESForm.h>
@@ -281,6 +285,7 @@ namespace
                 // OBody just reapplied its preset; rewrite our keys in case
                 // its cleanup affected the cache.
                 DP::BodyMorphs::ResetCache();
+                DP::NpcMorphs::OnObodyApply(a_event->sender);
                 DP::Tick::MarkBodyDirty();
             }
             return RE::BSEventNotifyControl::kContinue;
@@ -300,6 +305,7 @@ namespace
             DP::BodyMorphs::ResetCache();
             DP::FaceMorphs::ResetCache();
             DP::Tick::OnLoadGame();
+            DP::NpcMorphs::OnGameLoaded();
             DP::Widgets::Register();
             DP::Widgets::OnLoadGame();
             DP::McmStats::ResetCache();
@@ -354,6 +360,7 @@ namespace
             if (!a_event->opening) {
                 if (isConfigMenu(menuName)) {
                     DP::Config::ReloadMCM();
+                    DP::NpcMorphs::OnConfigReload();
                     DP::Tick::MarkBodyDirty();
                     DP::Tick::MarkFaceDirty();
                     DP::Widgets::OnConfigChanged();
@@ -366,6 +373,43 @@ namespace
         }
     };
 
+    class CellAttachSink final : public RE::BSTEventSink<RE::TESCellAttachDetachEvent>
+    {
+    public:
+        RE::BSEventNotifyControl ProcessEvent(
+            const RE::TESCellAttachDetachEvent* a_event,
+            RE::BSTEventSource<RE::TESCellAttachDetachEvent>*) override
+        {
+            if (a_event && a_event->reference) {
+                if (auto* actor = a_event->reference->As<RE::Actor>()) {
+                    if (a_event->attached) {
+                        DP::NpcMorphs::OnActorAttached(actor);
+                    } else {
+                        DP::NpcMorphs::OnActorDetached(actor);
+                    }
+                }
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+    };
+
+    class CellLoadSink final : public RE::BSTEventSink<RE::TESCellFullyLoadedEvent>
+    {
+    public:
+        RE::BSEventNotifyControl ProcessEvent(
+            const RE::TESCellFullyLoadedEvent* a_event,
+            RE::BSTEventSource<RE::TESCellFullyLoadedEvent>*) override
+        {
+            if (a_event && a_event->cell) {
+                auto* player = RE::PlayerCharacter::GetSingleton();
+                if (player && player->GetParentCell() == a_event->cell) {
+                    DP::NpcMorphs::OnCellLoaded(a_event->cell);
+                }
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+    };
+
     EquipSink g_equipSink;
     SkillSink g_skillSink;
     SleepSink g_sleepSink;
@@ -373,6 +417,8 @@ namespace
     LoadSink g_loadSink;
     MenuSink g_menuSink;
     ModEventSink g_modEventSink;
+    CellAttachSink g_cellAttachSink;
+    CellLoadSink g_cellLoadSink;
 }
 
 namespace DP::Events
@@ -404,6 +450,8 @@ namespace DP::Events
             holder->AddEventSink<RE::TESSleepStopEvent>(&g_sleepSink);
             holder->AddEventSink<RE::TESWaitStopEvent>(&g_waitSink);
             holder->AddEventSink<RE::TESLoadGameEvent>(&g_loadSink);
+            holder->AddEventSink<RE::TESCellAttachDetachEvent>(&g_cellAttachSink);
+            holder->AddEventSink<RE::TESCellFullyLoadedEvent>(&g_cellLoadSink);
             g_holderRegistered = true;
         }
 

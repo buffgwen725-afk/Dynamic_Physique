@@ -788,5 +788,12 @@
     "restoreWeightAfterSleep": true,
     "obeyRaceMenuOpen": true,
     "logMissingMorphs": false
+  },
+  "npc": {
+    "enabled": true,
+    "fatMin": 0.0,
+    "fatMax": 0.5,
+    "muscleMin": 0.0,
+    "muscleMax": 0.5
   }
 }

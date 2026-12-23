@@ -17,7 +17,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="${1:-1.0.0}"
+VERSION="${1:-1.1.0}"
 ZIP="${ZIP_ROOT:-/home/christian/dev/tools/zip-root}/usr/bin/zip"
 DLL="$ROOT/build/linux-clangcl/Dynamic_Physique.dll"
 
@@ -33,7 +33,9 @@ for required in \
     config/DynamicPhysique/mcm/config.json \
     config/DynamicPhysique/mcm/config.lastseed.json \
     config/DynamicPhysique/mcm/settings.ini \
-    config/DynamicPhysique/mcm/settings.lastseed.ini; do
+    config/DynamicPhysique/mcm/settings.lastseed.ini \
+    data/Scripts/DPH_MCM.pex \
+    data/Scripts/DPH_Native.pex; do
     if [[ ! -f "$ROOT/$required" ]]; then
         echo "Missing $required" >&2
         exit 1
@@ -58,6 +60,10 @@ cp "$ROOT/DynamicPhysique.esp" "$OUT/DynamicPhysique.esp"
 mkdir -p "$OUT/Magelight/DynamicPhysique/views/hud"
 cp "$ROOT/data/Magelight/DynamicPhysique/views/hud/index.html" \
    "$OUT/Magelight/DynamicPhysique/views/hud/index.html"
+
+mkdir -p "$OUT/Scripts"
+cp "$ROOT/data/Scripts/DPH_MCM.pex" "$OUT/Scripts/DPH_MCM.pex"
+cp "$ROOT/data/Scripts/DPH_Native.pex" "$OUT/Scripts/DPH_Native.pex"
 
 mkdir -p "$OUT/licenses" "$OUT/fomod"
 cp "$ROOT/licenses/CommonLibSSE-NG-COPYING.txt" "$OUT/licenses/CommonLibSSE-NG-COPYING.txt"

@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 — 2026-12-23
+
+- Added fixed random fat and muscle rolls for all humanoid NPCs. The initial
+  roll scans humanoid NPC bases in small chunks, saves one compact table
+  (`base FormID -> fat, muscle`) in the SKSE co-save (record version 3), and
+  applies the values with the same `DFM_Fat` / `DFM_Muscle` body layer as the
+  player. NPCs do not use food, training, decay, pending progress or HUD
+  widgets; their rolled values never change during the playthrough. Creatures,
+  children and the player are excluded. NPC faces are not changed.
+- Added MCM controls on the **Progression** page: **Enable NPC rolls and
+  morphs** disables new NPC rolls and removes body morphs from loaded NPCs
+  (saved rolls are kept for re-enabling), and **Reroll all NPCs** assigns fresh
+  random values and reapplies them. Includes the small `DPH_MCM`/`DPH_Native`
+  Papyrus scripts and native `DPH_Native.RerollNpcs` hook, packaged under
+  `Scripts/`.
+- Added `npc` JSON settings (`enabled`, `fatMin`, `fatMax`, `muscleMin`,
+  `muscleMax`; defaults `0.0`–`0.5` for fat and muscle) to both SunHelm and
+  Last Seed configs and to `config.schema.json`, plus the MCM setting
+  `bEnableNpcRolls` in `[NPC]`.
+- Added `dfm_npc` console command to inspect the selected NPC's base FormID,
+  humanoid status, saved roll and applied status. `dfm_status` now reports NPC
+  roll and applied counts; `dfm_clear` clears loaded NPC morphs too.
+
 ## 1.0.0 — 2026-12-23
 
 First public release of Dynamic Physique.

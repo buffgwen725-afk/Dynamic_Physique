@@ -115,6 +115,15 @@ namespace DP
         int  scalePercent{ 60 };
     };
 
+    struct NpcSettings
+    {
+        bool  enabled{ true };
+        float fatMin{ 0.0f };
+        float fatMax{ 0.5f };
+        float muscleMin{ 0.0f };
+        float muscleMax{ 0.5f };
+    };
+
     class Config
     {
     public:
@@ -132,6 +141,7 @@ namespace DP
         TimingSettings   timing;
         CompatSettings   compat;
         HudSettings      hud;
+        NpcSettings      npc;
         int              schemaVersion{ 1 };
 
     private:

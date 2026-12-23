@@ -30,8 +30,14 @@ namespace
     constexpr const char* kMuscleKey = "DFM_Muscle";
     constexpr float       kValueEpsilon = 0.0005f;
 
-    std::unordered_map<std::string, float> g_lastFat;
-    std::unordered_map<std::string, float> g_lastMuscle;
+    struct ActorCache
+    {
+        RE::FormID                            baseID{ 0 };
+        std::unordered_map<std::string, float> fat;
+        std::unordered_map<std::string, float> muscle;
+    };
+
+    std::unordered_map<RE::FormID, ActorCache> g_caches;
     bool g_fallbackLogged{ false };
 
     float clamp01(float a_value)
@@ -72,8 +78,20 @@ namespace
         return (std::clamp)(raw, -a_settings.morphCap, a_settings.morphCap);
     }
 
+    ActorCache& cacheFor(RE::Actor* a_actor)
+    {
+        const auto base = a_actor->GetActorBase();
+        const auto baseID = base ? base->GetFormID() : 0;
+        auto& cache = g_caches[a_actor->GetFormID()];
+        if (cache.baseID != baseID) {
+            cache = ActorCache{};
+            cache.baseID = baseID;
+        }
+        return cache;
+    }
+
     bool setMorphFallback(
-        RE::PlayerCharacter* a_player,
+        RE::Actor*           a_actor,
         const std::string&   a_name,
         const char*          a_key,
         float                a_value)
@@ -85,7 +103,7 @@ namespace
 
         auto value = a_value;
         auto* args = RE::MakeFunctionArguments(
-            static_cast<RE::TESObjectREFR*>(a_player),
+            static_cast<RE::TESObjectREFR*>(a_actor),
             RE::BSFixedString{ a_name.c_str() },
             RE::BSFixedString{ a_key },
             std::move(value));
@@ -97,14 +115,14 @@ namespace
             callback);
     }
 
-    void commitFallback(RE::PlayerCharacter* a_player)
+    void commitFallback(RE::Actor* a_actor)
     {
         auto* machine = RE::BSScript::Internal::VirtualMachine::GetSingleton();
         if (!machine) {
             return;
         }
 
-        auto* args = RE::MakeFunctionArguments(static_cast<RE::TESObjectREFR*>(a_player));
+        auto* args = RE::MakeFunctionArguments(static_cast<RE::TESObjectREFR*>(a_actor));
         RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
         machine->DispatchStaticCall(
             RE::BSFixedString{ "NiOverride" },
@@ -114,14 +132,14 @@ namespace
     }
 
     bool setMorph(
-        RE::PlayerCharacter*   a_player,
+        RE::Actor*             a_actor,
         IBodyMorphInterface*   a_interface,
         const std::string&     a_name,
         const char*            a_key,
         float                  a_value)
     {
         if (a_interface) {
-            a_interface->SetMorph(a_player, a_name.c_str(), a_key, a_value);
+            a_interface->SetMorph(a_actor, a_name.c_str(), a_key, a_value);
             return true;
         }
 
@@ -129,11 +147,11 @@ namespace
             g_fallbackLogged = true;
             SKSE::log::warn("BodyMorphs: using NiOverride fallback via VM");
         }
-        return setMorphFallback(a_player, a_name, a_key, a_value);
+        return setMorphFallback(a_actor, a_name, a_key, a_value);
     }
 
     bool applySide(
-        RE::PlayerCharacter*                    a_player,
+        RE::Actor*                              a_actor,
         IBodyMorphInterface*                    a_interface,
         const std::vector<DP::SliderWeight>&    a_sliders,
         const char*                             a_key,
@@ -159,7 +177,7 @@ namespace
                 continue;
             }
 
-            if (setMorph(a_player, a_interface, slider.name, a_key, target)) {
+            if (setMorph(a_actor, a_interface, slider.name, a_key, target)) {
                 if (std::abs(target) < kValueEpsilon) {
                     a_cache.erase(slider.name);
                 } else {
@@ -177,65 +195,46 @@ namespace DP::BodyMorphs
 {
     void ResetCache()
     {
-        g_lastFat.clear();
-        g_lastMuscle.clear();
+        g_caches.clear();
     }
 
-    void Apply(float a_fat, float a_muscle)
+    void ResetActorCache(RE::Actor* a_actor)
     {
-        auto* body = RaceMenu::BodyMorph();
+        if (a_actor) {
+            g_caches.erase(a_actor->GetFormID());
+        }
+    }
 
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player || !player->Is3DLoaded()) {
+    void ApplyToActor(
+        RE::Actor* a_actor,
+        float      a_fat,
+        float      a_muscle,
+        bool       a_resetKeys)
+    {
+        if (!a_actor || !a_actor->Is3DLoaded()) {
             return;
         }
 
-        auto* actorBase = player->GetActorBase();
+        auto* actorBase = a_actor->GetActorBase();
         if (!actorBase) {
             return;
         }
 
-        const auto& config = Config::Get();
-        const auto male = actorBase->GetSex() == RE::SEX::kMale;
-        const auto& side = male ? config.body.male : config.body.female;
-
-        const auto fatChanged = applySide(
-            player, body, side.fat, kFatKey, a_fat, config.body, g_lastFat);
-        const auto muscleChanged = applySide(
-            player, body, side.muscle, kMuscleKey, a_muscle, config.body, g_lastMuscle);
-
-        if (!fatChanged && !muscleChanged) {
-            return;
-        }
-
-        // UpdateModelWeight is the commit used by NiOverride/RaceMenu.
-        // IActorUpdateManager remains available for future batching.
-        if (body) {
-            body->UpdateModelWeight(player, false);
-        } else {
-            commitFallback(player);
-        }
-    }
-
-    void Clear()
-    {
         auto* body = RaceMenu::BodyMorph();
+        bool hadKeys = false;
 
-        auto* player = RE::PlayerCharacter::GetSingleton();
-        if (!player) {
-            return;
-        }
-
-        if (body) {
-            body->ClearBodyMorphKeys(player, kFatKey);
-            body->ClearBodyMorphKeys(player, kMuscleKey);
-            body->UpdateModelWeight(player, false);
-        } else {
-            auto* machine = RE::BSScript::Internal::VirtualMachine::GetSingleton();
-            if (machine) {
+        if (a_resetKeys) {
+            if (body) {
+                hadKeys = body->HasBodyMorphKey(a_actor, kFatKey) ||
+                          body->HasBodyMorphKey(a_actor, kMuscleKey);
+                if (hadKeys) {
+                    body->ClearBodyMorphKeys(a_actor, kFatKey);
+                    body->ClearBodyMorphKeys(a_actor, kMuscleKey);
+                }
+            } else if (auto* machine = RE::BSScript::Internal::VirtualMachine::GetSingleton()) {
                 for (const char* key : { kFatKey, kMuscleKey }) {
                     auto* args = RE::MakeFunctionArguments(
-                        static_cast<RE::TESObjectREFR*>(player),
+                        static_cast<RE::TESObjectREFR*>(a_actor),
                         RE::BSFixedString{ key });
                     RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
                     machine->DispatchStaticCall(
@@ -244,11 +243,83 @@ namespace DP::BodyMorphs
                         args,
                         callback);
                 }
-                commitFallback(player);
+                hadKeys = true;
+            }
+            g_caches.erase(a_actor->GetFormID());
+        }
+
+        const auto& config = Config::Get();
+        const auto male = actorBase->GetSex() == RE::SEX::kMale;
+        const auto& side = male ? config.body.male : config.body.female;
+
+        auto& cache = cacheFor(a_actor);
+
+        const auto fatChanged = applySide(
+            a_actor, body, side.fat, kFatKey, a_fat, config.body, cache.fat);
+        const auto muscleChanged = applySide(
+            a_actor, body, side.muscle, kMuscleKey, a_muscle, config.body, cache.muscle);
+
+        if (!fatChanged && !muscleChanged && !hadKeys) {
+            return;
+        }
+
+        // UpdateModelWeight is the commit used by NiOverride/RaceMenu.
+        // IActorUpdateManager remains available for future batching.
+        if (body) {
+            body->UpdateModelWeight(a_actor, false);
+        } else {
+            commitFallback(a_actor);
+        }
+    }
+
+    void Apply(float a_fat, float a_muscle)
+    {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (player) {
+            ApplyToActor(player, a_fat, a_muscle);
+        }
+    }
+
+    void ClearActor(RE::Actor* a_actor)
+    {
+        if (!a_actor) {
+            return;
+        }
+
+        auto* body = RaceMenu::BodyMorph();
+        if (body) {
+            body->ClearBodyMorphKeys(a_actor, kFatKey);
+            body->ClearBodyMorphKeys(a_actor, kMuscleKey);
+            body->UpdateModelWeight(a_actor, false);
+        } else {
+            auto* machine = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+            if (machine) {
+                for (const char* key : { kFatKey, kMuscleKey }) {
+                    auto* args = RE::MakeFunctionArguments(
+                        static_cast<RE::TESObjectREFR*>(a_actor),
+                        RE::BSFixedString{ key });
+                    RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
+                    machine->DispatchStaticCall(
+                        RE::BSFixedString{ "NiOverride" },
+                        RE::BSFixedString{ "ClearBodyMorphKeys" },
+                        args,
+                        callback);
+                }
+                commitFallback(a_actor);
             }
         }
 
-        ResetCache();
+        g_caches.erase(a_actor->GetFormID());
+    }
+
+    void Clear()
+    {
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        if (!player) {
+            return;
+        }
+
+        ClearActor(player);
         SKSE::log::info("BodyMorphs: keys {} and {} cleared", kFatKey, kMuscleKey);
     }
 }

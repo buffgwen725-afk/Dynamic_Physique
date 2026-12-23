@@ -4,6 +4,7 @@
 #include "Config.h"
 #include "FaceMorphs.h"
 #include "Food.h"
+#include "NpcMorphs.h"
 #include "State.h"
 #include "Widgets.h"
 
@@ -163,6 +164,8 @@ namespace
                 bodyWanted = false;
             }
         }
+
+        DP::NpcMorphs::Tick();
 
         bool wanted = bodyWanted;
 

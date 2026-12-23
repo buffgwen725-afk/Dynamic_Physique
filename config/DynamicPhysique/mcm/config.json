@@ -10,7 +10,7 @@
     },
     {
       "type": "text",
-      "text": "Player-only fat and muscle over your OBody/RaceMenu preset."
+      "text": "Player fat and muscle over your OBody/RaceMenu preset, plus fixed random NPC rolls."
     },
     {
       "type": "text",
@@ -30,6 +30,35 @@
       "pageDisplayName": "Progression",
       "cursorFillMode": "topToBottom",
       "content": [
+        {
+          "type": "header",
+          "text": "NPC rolls"
+        },
+        {
+          "id": "bEnableNpcRolls:NPC",
+          "type": "toggle",
+          "text": "Enable NPC rolls and morphs",
+          "help": "When off, no new NPC rolls are assigned and NPC body morphs are removed from loaded NPCs. Saved roll values stay in the co-save for when you turn it back on.",
+          "valueOptions": {
+            "sourceType": "ModSettingBool",
+            "defaultValue": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "Reroll all NPCs",
+          "help": "Assigns new random fat and muscle values to every humanoid NPC and reapplies their body morphs. This cannot be undone except by rerolling again or loading an older save.",
+          "valueOptions": {
+            "value": "Reroll"
+          },
+          "action": {
+            "type": "CallFunction",
+            "form": "DynamicPhysique.esp|800",
+            "scriptName": "DPH_MCM",
+            "function": "RerollNpcs",
+            "params": []
+          }
+        },
         {
           "type": "header",
           "text": "Food, training and rest"

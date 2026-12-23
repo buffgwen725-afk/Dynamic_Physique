@@ -4,6 +4,7 @@
 Does not need xEdit or the Creation Kit. The plugin contains only:
 - The DFM_MCMQuest quest (Start Game Enabled, Starts Enabled, Run Once).
 - The MCM_ConfigBase script with ModName and the 7 MCM pages.
+- The DPH_MCM helper script (MCM action entry point for rerolling NPCs).
 - The PlayerAlias alias with SKI_PlayerLoadGameAlias.
 - A single master: Skyrim.esm.
 """
@@ -58,11 +59,14 @@ def build_vmad() -> bytes:
     properties = string_property("ModName", MOD_NAME)
     properties += string_array_property("Pages", PAGES)
 
-    vmad = u16(5) + u16(2) + u16(1)
+    vmad = u16(5) + u16(2) + u16(2)
     vmad += wstr("MCM_ConfigBase")
     vmad += bytes([1])  # Inherited
     vmad += u16(2)  # ModName, Pages
     vmad += properties
+    vmad += wstr("DPH_MCM")
+    vmad += bytes([0])
+    vmad += u16(0)
 
     # QUST fragments: unknown=2, no fragments, no file name.
     vmad += bytes([2]) + u16(0) + wstr("")

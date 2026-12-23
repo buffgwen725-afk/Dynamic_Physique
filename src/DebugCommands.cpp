@@ -5,6 +5,7 @@
 #include "Events.h"
 #include "FaceMorphs.h"
 #include "Food.h"
+#include "NpcMorphs.h"
 #include "RaceMenu.h"
 #include "State.h"
 #include "Tick.h"
@@ -13,7 +14,9 @@
 #include "racemenu/FaceMorphInterface.h"
 #include "racemenu/IPluginInterface.h"
 
+#include <RE/A/Actor.h>
 #include <RE/C/Calendar.h>
+#include <RE/C/Console.h>
 #include <RE/C/ConsoleLog.h>
 #include <RE/P/PlayerCharacter.h>
 #include <RE/S/Sexes.h>
@@ -83,14 +86,16 @@ namespace
             std::snprintf(levelBuffer, sizeof(levelBuffer), "n/a");
         }
 
-        char buffer[900]{};
+        char buffer[1000]{};
         std::snprintf(buffer, sizeof(buffer),
-            "DFM status: provider=%s fat=%.3f muscle=%.3f hunger=%s level=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s pendingFat=%.4f pendingFatHours=%.2f pendingMuscle=%.4f",
+            "DFM status: provider=%s fat=%.3f muscle=%.3f hunger=%s level=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s pendingFat=%.4f pendingFatHours=%.2f pendingMuscle=%.4f npcRolls=%zu npcApplied=%zu npcRolling=%s",
             provider, state.Fat(), state.Muscle(), hungerBuffer, levelBuffer,
             DP::Food::IsHungryOrWorse() ? "yes" : "no",
             state.BaselineWeight(), weight, sex,
             DP::RaceMenu::Available() ? "ready" : "no-interface",
-            state.PendingFat(), state.PendingFatHoursLeft(), state.PendingMuscle());
+            state.PendingFat(), state.PendingFatHoursLeft(), state.PendingMuscle(),
+            DP::NpcMorphs::RollCount(), DP::NpcMorphs::AppliedActorCount(),
+            DP::NpcMorphs::RollJobActive() ? "yes" : "no");
         print(buffer);
         return true;
     }
@@ -156,7 +161,8 @@ namespace
     {
         DP::FaceMorphs::Clear();
         DP::BodyMorphs::Clear();
-        print("DFM: morphs cleared");
+        DP::NpcMorphs::ClearLoadedMorphs();
+        print("DFM: player and NPC morphs cleared");
         return true;
     }
 
@@ -164,6 +170,8 @@ namespace
     {
         DP::FaceMorphs::Clear();
         DP::BodyMorphs::Clear();
+        DP::NpcMorphs::ClearLoadedMorphs();
+        DP::NpcMorphs::Reset();
         DP::State::Get().Reset();
         DP::Events::EnsureBaseline();
         DP::BodyMorphs::ResetCache();
@@ -179,9 +187,39 @@ namespace
         DP::Food::ResetHungerSample();
         DP::BodyMorphs::Clear();
         DP::FaceMorphs::Clear();
+        DP::NpcMorphs::OnConfigReload();
         DP::Tick::MarkBodyDirty();
         DP::Tick::MarkFaceDirty();
         print("DFM: configuration reloaded");
+        return true;
+    }
+
+    bool npcInfo(RE::TESObjectREFR*, const char*)
+    {
+        auto selected = RE::Console::GetSelectedRef();
+        auto* actor = selected ? selected->As<RE::Actor>() : nullptr;
+        if (!actor) {
+            print("DFM npc: select an NPC in the console first");
+            return false;
+        }
+
+        auto* base = actor->GetActorBase();
+        if (!base) {
+            print("DFM npc: actor has no base");
+            return false;
+        }
+
+        DP::NpcMorphs::Roll roll{};
+        const auto hasRoll = DP::NpcMorphs::FindRoll(base->GetFormID(), roll);
+        char buffer[400]{};
+        std::snprintf(buffer, sizeof(buffer),
+            "DFM npc: ref=%08X base=%08X humanoid=%s roll=%s applied=%s fat=%.3f muscle=%.3f",
+            actor->GetFormID(), base->GetFormID(),
+            DP::NpcMorphs::IsHumanoidBase(base) ? "yes" : "no",
+            hasRoll ? "yes" : "no",
+            DP::NpcMorphs::IsActorApplied(actor->GetFormID()) ? "yes" : "no",
+            roll.fat, roll.muscle);
+        print(buffer);
         return true;
     }
 
@@ -265,6 +303,7 @@ namespace DP::DebugCommands
         commands->RegisterCommand("dfm_weight", "Dynamic Physique: show Weight", &weight);
         commands->RegisterCommand("dfm_face", "Dynamic Physique: show extended face morphs", &faceStatus);
         commands->RegisterCommand("dfm_captureweight", "Dynamic Physique: set baseline to current Weight", &captureWeight);
+        commands->RegisterCommand("dfm_npc", "Dynamic Physique: show selected NPC roll", &npcInfo);
 
         g_registered = true;
         SKSE::log::info("DebugCommands: dfm_* commands registered");

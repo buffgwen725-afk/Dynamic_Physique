@@ -6,6 +6,8 @@
   <requiredInstallFiles>
     <file source="DynamicPhysique.esp" destination="DynamicPhysique.esp" />
     <file source="Magelight/DynamicPhysique/views/hud/index.html" destination="Magelight/DynamicPhysique/views/hud/index.html" />
+    <file source="Scripts/DPH_MCM.pex" destination="Scripts/DPH_MCM.pex" />
+    <file source="Scripts/DPH_Native.pex" destination="Scripts/DPH_Native.pex" />
     <file source="SKSE/Plugins/DynamicPhysique.dll" destination="SKSE/Plugins/DynamicPhysique.dll" />
     <file source="SKSE/Plugins/DynamicPhysique/config.schema.json" destination="SKSE/Plugins/DynamicPhysique/config.schema.json" />
     <file source="README.md" destination="README.md" />

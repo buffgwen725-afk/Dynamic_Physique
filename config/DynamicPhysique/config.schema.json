@@ -296,6 +296,35 @@
           "maximum": 200
         }
       }
+    },
+    "npc": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fatMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fatMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "muscleMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   },
   "definitions": {
