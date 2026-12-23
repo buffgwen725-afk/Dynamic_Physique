@@ -16,7 +16,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-PAGES = ["Progression", "Stats", "Food", "Face", "HUD", "Timing", "Compatibility"]
+PAGES = ["Progression", "Stats", "Food", "Face Morphs", "HUD Widgets", "Timing", "Compatibility"]
 QUEST_FIXED_FORMID = 0x01000800
 QUEST_EDID = "DFM_MCMQuest"
 QUEST_NAME = "Dynamic Physique"

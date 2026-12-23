@@ -55,8 +55,8 @@ Open the settings from **UIHOLD → Mod configuration → Dynamic Physique**, or
 - **Progression** — how quickly fat is gained and absorbed, how much muscle training and food add at sleep, training burn, daily training limit, how much each skill contributes, body size limits and decay.
 - **Stats** — live progress summary: fat and muscle percentages with stages, fat still digesting, muscle waiting for sleep, training points today, hunger, Weight and active survival provider. Values refresh when the menu opens.
 - **Food** — how food affects fat and the hunger needed for fat loss. With SunHelm you can set each food tier; with Last Seed the food restore amounts come directly from Last Seed and the page only shows default food points and the minimum hunger for fat loss (40 = Hungry by default).
-- **Face** — how strongly fat changes your face, how often face updates are applied, and how large a change is needed before updating.
-- **HUD** — enable the Magelight fat and muscle widgets, choose which icons and percentage labels to show, and adjust their position and scale.
+- **Face Morphs** — how strongly fat changes your face, how often face updates are applied, and how large a change is needed before updating.
+- **HUD Widgets** — enable the Magelight fat and muscle widgets, choose which icons and percentage labels to show, and adjust their position and scale. By default the two widgets sit at the bottom right and are enabled.
 - **Timing** — small performance settings for body updates and how often the mod checks for changes.
 - **Compatibility** — restore Weight after sleeping with Pumping Iron, pause body/face updates while RaceMenu is open, and enable extra logging for missing face morphs.
 

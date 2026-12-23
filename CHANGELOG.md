@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fixed UIHOLD MCM pages and display formatting: renamed the **Face** and
+  **HUD** pages to **Face Morphs** and **HUD Widgets** (UIHOLD 0.1.184 showed
+  those two page names blank), added a populated Start Page summary, and added
+  UIHOLD/MCM Helper `formatString` values (`{N}` decimals) so small slider
+  defaults display correctly instead of rounding to `0`.
+- Moved the default HUD widget position to the bottom right (same X, Y 675 on
+  Magelight's 720-high grid); widgets remain enabled by default and can be
+  disabled on the **HUD Widgets** page.
 - MCM reviewed and expanded to seven pages. Added **Stats** page showing
   current fat/muscle percentages and stages, fat digesting, muscle waiting for
   sleep, training points today, hunger, Weight and survival provider; added

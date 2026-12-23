@@ -18,7 +18,7 @@ MOD_NAME = "DynamicPhysique"
 QUEST_EDID = "DFM_MCMQuest"
 QUEST_FULL = "Dynamic Physique"
 QUEST_FIXED_FORMID = 0x01000800
-PAGES = ["Progression", "Stats", "Food", "Face", "HUD", "Timing", "Compatibility"]
+PAGES = ["Progression", "Stats", "Food", "Face Morphs", "HUD Widgets", "Timing", "Compatibility"]
 DNAM = bytes.fromhex("11 01 00 ff 00 00 00 00 00 00 00 00")
 
 

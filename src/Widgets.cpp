@@ -69,9 +69,6 @@ namespace
         if (!ui) {
             return false;
         }
-        if (ui->GameIsPaused()) {
-            return true;
-        }
         constexpr std::string_view kBlockingMenus[]{
             "MainMenu",
             "Loading Menu",
@@ -183,6 +180,7 @@ namespace
         }
         g_domReady = true;
         g_lastPayload.clear();
+        SKSE::log::info("Widgets: Magelight HUD page ready");
         // ViewDomReady allows InteropCall directly; do not queue AddTask from
         // the host callback.
         PushHudState();

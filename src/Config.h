@@ -111,7 +111,7 @@ namespace DP
         bool showMuscle{ true };
         int  labelMode{ 1 };  // 0 = none, 1 = percent
         int  x{ 1220 };
-        int  y{ 45 };
+        int  y{ 675 };
         int  scalePercent{ 60 };
     };
 
