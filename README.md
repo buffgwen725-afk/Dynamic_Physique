@@ -107,4 +107,3 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 
 Dynamic Physique is created by **BuffGwen** and released under the **GNU GPL v3.0 or later**. See `LICENSE` and `NOTICE.md` for the license and third-party credits, including CommonLibSSE-NG, nlohmann/json, RaceMenu and Magelight UI.
 
-Technical build and development notes live in the `docs` folder.
