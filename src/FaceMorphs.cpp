@@ -136,7 +136,7 @@ namespace
             const auto index = indexForName(entry.morph);
             if (!index || *index >= kMorphCount) {
                 if (a_config.compat.logMissingMorphs && g_missingMorphs.insert(entry.morph).second) {
-                    SKSE::log::warn("FaceMorphs: morph '{}' no reconocido", entry.morph);
+                    SKSE::log::warn("FaceMorphs: morph '{}' not recognized", entry.morph);
                 }
                 continue;
             }
@@ -159,7 +159,7 @@ namespace
             static bool logged = false;
             if (!logged) {
                 logged = true;
-                SKSE::log::warn("FaceMorphs: interfaz FaceMorph de RaceMenu no disponible; se omiten morphs extendidos");
+                SKSE::log::warn("FaceMorphs: RaceMenu FaceMorph interface unavailable; skipping extended morphs");
             }
             return;
         }
@@ -225,9 +225,9 @@ namespace DP::FaceMorphs
                 auto& current = actorBase->faceData->morphs[i];
                 auto oldDelta = state.FaceDelta(i);
 
-                // Si RaceMenu u otro mod cambió este morph desde la ultima vez,
-                // el valor actual es la base nueva y nuestro delta anterior ya no
-                // está ahí. No restarlo evita que la cara se desvíe.
+                // If RaceMenu or another mod changed this morph since last time,
+                // the current value is the new base and our previous delta is no
+                // longer there. Not subtracting it prevents the face from drifting.
                 const auto wasCached = g_cacheValid[i];
                 const auto externalChange =
                     wasCached && std::abs(current - g_lastApplied[i]) > externalTolerance;
@@ -270,7 +270,7 @@ namespace DP::FaceMorphs
             static bool logged = false;
             if (!logged) {
                 logged = true;
-                SKSE::log::warn("FaceMorphs: no se pudo llamar QueueNiNodeUpdate");
+                SKSE::log::warn("FaceMorphs: could not call QueueNiNodeUpdate");
             }
         }
     }

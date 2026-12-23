@@ -2,7 +2,7 @@
 
 namespace DP::Tick
 {
-    // Instala el hook de PlayerCharacter::Update. Llamar una vez tras SKSE::Init.
+    // Installs the PlayerCharacter::Update hook. Call once after SKSE::Init.
     void Install();
 
     void MarkBodyDirty();

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests nativos de la lógica pura (sin SKSE ni Windows).
+# Native tests for the pure logic (no SKSE or Windows required).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

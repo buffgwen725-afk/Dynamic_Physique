@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Entorno reproducible para compilar el plugin en Linux con clang-cl + xwin.
-# Uso: source scripts/env-linux.sh
+# Reproducible environment for building the plugin on Linux with clang-cl + xwin.
+# Usage: source scripts/env-linux.sh
 
 set -a
 

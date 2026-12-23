@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- MCM reviewed and expanded to seven pages. Added **Stats** page showing
+  current fat/muscle percentages and stages, fat digesting, muscle waiting for
+  sleep, training points today, hunger, Weight and survival provider; added
+  **HUD** page with widget enable/disable, per-icon toggles, percentage label
+  mode, position and scale.
+- Added optional **HUD widgets** on Magelight UI (same click-through HUD view
+  approach as OMilkEconomy's widgets), packaged at
+  `Magelight/DynamicPhysique/views/hud/index.html`. Two SVG widgets show fat
+  and muscle progress with gradual fills; settings live in the MCM HUD page
+  and `config.json` `hud` section.
+- **Muscle is now applied when sleeping.** Training skill-ups and food protein
+  accumulate as pending muscle; `TESSleepStopEvent` calls `ApplySleep` to apply
+  it (with the existing gain curve). Training fat burn remains immediate when
+  hungry. `dfm_status` shows pending values and `dfm_sleep` applies a test rest.
+- **Food fat is now absorbed progressively.** Excess food fat enters a pending
+  absorption pool released linearly over `fatAbsorptionHours` (default 8 h,
+  configurable 0–48 h in MCM, 0 = instant) instead of increasing fat all at
+  once. Pending progress and absorption time persist in the co-save (record
+  version 2; older version 1 saves load with zero pending progress).
+- Added MCM settings `fFatAbsorptionHours:State`, `[HUD]` settings
+  (`bShowHud`, `bShowFat`, `bShowMuscle`, `iLabelMode`, `iHudX`, `iHudY`,
+  `iHudScalePercent`) and `hud` JSON/schema entries; MCM Stats strings update
+  via `MCM_ConfigBase.SetModSettingString`/`RefreshMenu`.
+- MCM help text reviewed for provider-neutral wording and to explain sleep and
+  gradual fat absorption; Last Seed Food page duplicate header cleaned up.
+
 - Added **Last Seed** support as the recommended survival provider (safe to
   combine with SunHelm as an alternative):
   - Works with Last Seed 5.3 base and Last Seed 2026 1.4.x, both regular and

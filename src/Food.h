@@ -9,32 +9,32 @@ namespace DP::Food
 {
     [[nodiscard]] bool IsFood(RE::TESForm* a_form);
 
-    // Puntos de comida según el proveedor configurado (SunHelm o Last Seed).
-    // Devuelve 0 si el form no es comida o no aporta puntos.
+    // Food points for the configured provider (SunHelm or Last Seed).
+    // Returns 0 if the form is not food or provides no points.
     [[nodiscard]] float PointsFor(RE::TESForm* a_form);
 
-    // Muestrea el hambre actual del proveedor activo. Se llama cada frame
-    // para recordar el valor previo a una comida.
+    // Samples the active provider's current hunger. Called every frame to
+    // remember the value before a meal.
     void SampleHunger();
 
-    // Puntos que exceden el hambre restante. Solo estos puntos aumentan la
-    // grasa. Si el proveedor no está activo, devuelve todos los puntos
-    // (comportamiento clásico para configs propias sin mod de supervivencia).
+    // Points exceeding remaining hunger. Only these points increase fat.
+    // If the provider is not active, returns all points (classic behaviour
+    // for custom configs without a survival mod).
     [[nodiscard]] float ExcessPointsFor(float a_points);
 
-    // True si el personaje está hambriento/famélico según el proveedor
-    // (hambre >= food.fatLossMinHunger). Sin proveedor activo devuelve true
-    // (fallback clásico).
+    // True if the character is hungry or worse according to the provider
+    // (hunger >= food.fatLossMinHunger). With no active provider returns true
+    // (classic fallback).
     [[nodiscard]] bool IsHungryOrWorse();
 
-    // Limpia la muestra de hambre (cambio de partida/carga).
+    // Clears the hunger sample (new game/load).
     void ResetHungerSample();
 
-    // Hambre actual del proveedor activo, para diagnóstico.
-    // Devuelve false si no está activo.
+    // Active provider's current hunger, for diagnostics.
+    // Returns false if it is not active.
     [[nodiscard]] bool TryGetHunger(float& a_out);
 
-    // Nivel de hambre de Last Seed (0-5), para diagnóstico.
-    // Devuelve false si el proveedor activo no lo expone o no está activo.
+    // Last Seed hunger level (0-5), for diagnostics.
+    // Returns false if the active provider does not expose it or is inactive.
     [[nodiscard]] bool TryGetHungerLevel(int& a_out);
 }

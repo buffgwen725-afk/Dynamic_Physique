@@ -43,7 +43,7 @@ namespace
             return it->second;
         }
 
-        // Pumping Iron llama "Marksman" a Archery.
+        // Pumping Iron calls Archery "Marksman".
         if (std::string_view{ a_name } == "Archery") {
             if (const auto it = a_skills.find("Marksman"); it != a_skills.end()) {
                 return it->second;
@@ -67,8 +67,8 @@ namespace DP::Exercise
         auto* player = RE::PlayerCharacter::GetSingleton();
         float level = 0.0f;
         if (player) {
-            // ActorValueOwner es una base secundaria con offset distinto en
-            // SE/AE/VR; hay que usar el acceso runtime-aware de CommonLib.
+            // ActorValueOwner is a secondary base with a different offset on
+            // SE/AE/VR; use CommonLib's runtime-aware accessor.
             if (auto* valueOwner = player->AsActorValueOwner()) {
                 level = (std::clamp)(valueOwner->GetBaseActorValue(a_actorValue), 0.0f, 100.0f);
             }

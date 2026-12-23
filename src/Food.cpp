@@ -59,8 +59,8 @@ namespace
             g_sunHelmLoaded = data && data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
             if (!g_sunHelmLoaded) {
                 SKSE::log::warn(
-                    "Food: SunHelmSurvival.esp no detectado; los tiers _SH_* no resolverán. "
-                    "Usa defaultPoints o tiers propios si no usas SunHelm.");
+                    "Food: SunHelmSurvival.esp not detected; _SH_* tiers will not resolve. "
+                    "Use defaultPoints or custom tiers if you do not use SunHelm.");
             }
         }
         return g_sunHelmLoaded;
@@ -74,8 +74,8 @@ namespace
             g_lastSeed.loaded = data && data->LookupLoadedModByName("LastSeed.esp") != nullptr;
             if (!g_lastSeed.loaded) {
                 SKSE::log::warn(
-                    "Food: LastSeed.esp no detectado; los tiers de Last Seed no resolverán. "
-                    "Instala Last Seed o usa la variante SunHelm en el FOMOD.");
+                    "Food: LastSeed.esp not detected; Last Seed tiers will not resolve. "
+                    "Install Last Seed or use the SunHelm variant in the FOMOD.");
             }
         }
         return g_lastSeed.loaded;
@@ -87,7 +87,7 @@ namespace
             return nullptr;
         }
 
-        // Formato "Plugin.esp:0x001234".
+        // Format "Plugin.esp:0x001234".
         const auto colon = a_spec.rfind(':');
         if (colon != std::string::npos && colon + 1 < a_spec.size()) {
             auto plugin = a_spec.substr(0, colon);
@@ -102,7 +102,7 @@ namespace
                         }
                     }
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Food: FormID inválido '{}' en keyword '{}'", hex, a_spec);
+                    SKSE::log::warn("Food: invalid FormID '{}' in keyword '{}'", hex, a_spec);
                 }
             }
         }
@@ -113,7 +113,7 @@ namespace
         }
 
         if (g_missingKeywords.insert(a_spec).second) {
-            SKSE::log::debug("Food: keyword '{}' no encontrada", a_spec);
+            SKSE::log::debug("Food: keyword '{}' not found", a_spec);
         }
         return nullptr;
     }
@@ -138,7 +138,7 @@ namespace
                         }
                     }
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Food: FormID inválido '{}' en formlist '{}'", hex, a_spec);
+                    SKSE::log::warn("Food: invalid FormID '{}' in formlist '{}'", hex, a_spec);
                 }
             }
         }
@@ -148,7 +148,7 @@ namespace
         }
 
         if (g_missingFormLists.insert(a_spec).second) {
-            SKSE::log::debug("Food: formlist '{}' no encontrada", a_spec);
+            SKSE::log::debug("Food: formlist '{}' not found", a_spec);
         }
         return nullptr;
     }
@@ -179,10 +179,10 @@ namespace
         return a_list->scriptAddedTempForms && a_list->scriptAddedTempForms->size() > 0;
     }
 
-    // Last Seed copy sus listas base (BASE) a las listas de runtime al
-    // arrancar. Antes de que eso ocurra las listas de runtime están vacías,
-    // así que se consulta la lista BASE como respaldo. Si la lista de
-    // runtime ya tiene contenido, se usa solo esa para respetar reclasificaciones.
+    // Last Seed copies its base (BASE) lists into the runtime lists at
+    // startup. Before that happens the runtime lists are empty, so the BASE
+    // list is consulted as a fallback. If the runtime list already has content,
+    // only that list is used to respect reclassifications.
     bool lastSeedFormListHas(const std::string& a_spec, RE::TESForm* a_form)
     {
         auto* runtime = resolveFormList(a_spec);
@@ -303,8 +303,8 @@ namespace
         if (!g_sunHelmHungerGlobal || !g_sunHelmHungerQuest) {
             if (sunHelmLoaded()) {
                 SKSE::log::warn(
-                    "Food: SunHelm cargado pero faltan '_SHCurrentHungerLevel' o '_SHHungerQuest'; "
-                    "el hambre no se podrá descontar");
+                    "Food: SunHelm loaded but '_SHCurrentHungerLevel' or '_SHHungerQuest' is missing; "
+                    "hunger cannot be subtracted");
             }
         }
     }
@@ -330,8 +330,8 @@ namespace
 
         if (!g_lastSeed.running || !g_lastSeed.hunger) {
             SKSE::log::warn(
-                "Food: Last Seed cargado pero faltan 'LastSeedRunning' o '_Seed_AttributeHunger'; "
-                "el hambre no se podrá descontar");
+                "Food: Last Seed loaded but 'LastSeedRunning' or '_Seed_AttributeHunger' is missing; "
+                "hunger cannot be subtracted");
         }
     }
 
@@ -358,7 +358,7 @@ namespace
             if (g_sunHelmLastActiveState != 0) {
                 g_sunHelmLastActiveState = 0;
                 if (g_sunHelmHungerGlobal && g_sunHelmHungerQuest) {
-                    SKSE::log::info("Food: hambre de SunHelm inactiva");
+                    SKSE::log::info("Food: SunHelm hunger inactive");
                 }
             }
             return false;
@@ -367,7 +367,7 @@ namespace
         a_out = (std::max)(0.0f, g_sunHelmHungerGlobal->value);
         if (g_sunHelmLastActiveState != 1) {
             g_sunHelmLastActiveState = 1;
-            SKSE::log::info("Food: hambre de SunHelm activa (escala 0-1000)");
+            SKSE::log::info("Food: SunHelm hunger active (0-1000 scale)");
         }
         return true;
     }
@@ -379,7 +379,7 @@ namespace
             if (g_lastSeedLastActiveState != 0) {
                 g_lastSeedLastActiveState = 0;
                 if (g_lastSeed.loaded) {
-                    SKSE::log::info("Food: hambre de Last Seed inactiva");
+                    SKSE::log::info("Food: Last Seed hunger inactive");
                 }
             }
             return false;
@@ -391,7 +391,7 @@ namespace
         }
         if (g_lastSeedLastActiveState != 1) {
             g_lastSeedLastActiveState = 1;
-            SKSE::log::info("Food: hambre de Last Seed activa (escala 0-120)");
+            SKSE::log::info("Food: Last Seed hunger active (0-120 scale)");
         }
         return true;
     }
@@ -474,18 +474,18 @@ namespace DP::Food
             return a_points;
         }
 
-        // El evento TESEquipEvent puede llegar antes o después de que el
-        // script OnObjectEquipped del mod de supervivencia reste el hambre.
-        // La última muestra por frame es el valor previo a la comida; si el
-        // global ya bajó, el máximo recupera el hambre que había antes de comer.
+        // TESEquipEvent may arrive before or after the survival mod's
+        // OnObjectEquipped script subtracts hunger. The last per-frame sample
+        // is the value before the meal; if the global already dropped, max
+        // recovers the hunger that existed before eating.
         auto hungerBefore = current;
         if (g_hungerSample >= 0.0f) {
             hungerBefore = (std::max)(hungerBefore, g_hungerSample);
         }
 
         const auto excess = (std::max)(0.0f, a_points - hungerBefore);
-        // Aproxima el hambre restante para que dos comidas muy seguidas no
-        // cuenten contra el mismo hambre si el mod aún no actualizó el global.
+        // Approximate remaining hunger so two quick meals do not count against
+        // the same hunger if the mod has not updated the global yet.
         g_hungerSample = (std::max)(0.0f, hungerBefore - a_points);
         return excess;
     }

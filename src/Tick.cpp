@@ -5,6 +5,7 @@
 #include "FaceMorphs.h"
 #include "Food.h"
 #include "State.h"
+#include "Widgets.h"
 
 #include <RE/C/Calendar.h>
 #include <RE/Offsets_VTABLE.h>
@@ -98,6 +99,7 @@ namespace
             if (ready && g_bodyDirty.exchange(false, std::memory_order_relaxed)) {
                 DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
                 g_lastBodyApply = now;
+                DP::Widgets::Refresh();
             }
         }
 
@@ -127,8 +129,8 @@ namespace
             return;
         }
 
-        // Muestrear cada frame (no solo cada tick) para conservar el hambre
-        // previa a una comida aunque SunHelm la reste en el mismo frame.
+        // Sample every frame (not just every tick) to preserve pre-meal hunger
+        // even if SunHelm subtracts it in the same frame.
         DP::Food::SampleHunger();
 
         if (!shouldTick()) {
@@ -137,7 +139,12 @@ namespace
 
         auto* calendar = RE::Calendar::GetSingleton();
         if (calendar) {
-            DP::State::Get().ApplyDecay(calendar->GetHoursPassed(), DP::Food::IsHungryOrWorse());
+            auto& state = DP::State::Get();
+            const auto hadPending = state.PendingFat() > 0.0f;
+            state.ApplyDecay(calendar->GetHoursPassed(), DP::Food::IsHungryOrWorse());
+            if (hadPending || state.PendingFat() > 0.0f) {
+                DP::Widgets::Refresh();
+            }
         }
 
         if (!a_player->Is3DLoaded()) {
@@ -191,8 +198,8 @@ namespace DP::Tick
             return;
         }
 
-        // PlayerCharacter::Update esta en el slot 0xAD en SE/AE y 0xAF en VR.
-        // La direccion base de la vtable la resuelve Address Library.
+        // PlayerCharacter::Update is at slot 0xAD on SE/AE and 0xAF on VR.
+        // Address Library resolves the vtable base address.
         const auto updateIndex = REL::Module::IsVR() ? 0xAF : 0xAD;
 
         REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_PlayerCharacter[0] };
@@ -200,7 +207,7 @@ namespace DP::Tick
         const auto current = *reinterpret_cast<std::uintptr_t*>(slot);
         if (!isExecutableAddress(current)) {
             SKSE::log::error(
-                "Tick: el slot 0x{:X} de PlayerCharacter::Update no apunta a codigo ejecutable ({:X}); hook cancelado",
+                "Tick: PlayerCharacter::Update slot 0x{:X} does not point to executable code ({:X}); hook cancelled",
                 updateIndex, current);
             return;
         }
@@ -215,7 +222,7 @@ namespace DP::Tick
         DP::Food::ResetHungerSample();
 
         SKSE::log::info(
-            "Tick: hook PlayerCharacter::Update instalado (slot 0x{:X}, {})",
+            "Tick: PlayerCharacter::Update hook installed (slot 0x{:X}, {})",
             updateIndex, REL::Module::IsVR() ? "VR" : "SE/AE");
     }
 

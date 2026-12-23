@@ -8,10 +8,12 @@
 #include "RaceMenu.h"
 #include "State.h"
 #include "Tick.h"
+#include "Widgets.h"
 
 #include "racemenu/FaceMorphInterface.h"
 #include "racemenu/IPluginInterface.h"
 
+#include <RE/C/Calendar.h>
 #include <RE/C/ConsoleLog.h>
 #include <RE/P/PlayerCharacter.h>
 #include <RE/S/Sexes.h>
@@ -81,13 +83,14 @@ namespace
             std::snprintf(levelBuffer, sizeof(levelBuffer), "n/a");
         }
 
-        char buffer[700]{};
+        char buffer[900]{};
         std::snprintf(buffer, sizeof(buffer),
-            "DFM status: provider=%s fat=%.3f muscle=%.3f hunger=%s level=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s",
+            "DFM status: provider=%s fat=%.3f muscle=%.3f hunger=%s level=%s fatLoss=%s range=[0,1] baseWeight=%.2f currentWeight=%.2f sex=%s menu=%s pendingFat=%.4f pendingFatHours=%.2f pendingMuscle=%.4f",
             provider, state.Fat(), state.Muscle(), hungerBuffer, levelBuffer,
             DP::Food::IsHungryOrWorse() ? "yes" : "no",
             state.BaselineWeight(), weight, sex,
-            DP::RaceMenu::Available() ? "ready" : "no-interface");
+            DP::RaceMenu::Available() ? "ready" : "no-interface",
+            state.PendingFat(), state.PendingFatHoursLeft(), state.PendingMuscle());
         print(buffer);
         return true;
     }
@@ -96,7 +99,7 @@ namespace
     {
         float value = 0.0f;
         if (!parseScore(a_argument, value)) {
-            print("DFM: uso: dfm_setfat <0.0-1.0>");
+            print("DFM: usage: dfm_setfat <0.0-1.0>");
             return false;
         }
 
@@ -105,7 +108,7 @@ namespace
         DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
         DP::FaceMorphs::Apply(state.Fat());
         DP::Tick::MarkBodyDirty();
-        print("DFM: fat actualizado");
+        print("DFM: fat updated");
         return true;
     }
 
@@ -113,7 +116,7 @@ namespace
     {
         float value = 0.0f;
         if (!parseScore(a_argument, value)) {
-            print("DFM: uso: dfm_setmuscle <0.0-1.0>");
+            print("DFM: usage: dfm_setmuscle <0.0-1.0>");
             return false;
         }
 
@@ -122,7 +125,21 @@ namespace
         DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
         DP::FaceMorphs::Apply(state.Fat());
         DP::Tick::MarkBodyDirty();
-        print("DFM: muscle actualizado");
+        print("DFM: muscle updated");
+        return true;
+    }
+
+    bool sleep(RE::TESObjectREFR*, const char*)
+    {
+        auto* calendar = RE::Calendar::GetSingleton();
+        const auto hours = calendar ? static_cast<double>(calendar->GetHoursPassed()) : 0.0;
+        auto& state = DP::State::Get();
+        state.ApplySleep(hours, DP::Food::IsHungryOrWorse());
+        DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
+        DP::FaceMorphs::Apply(state.Fat());
+        DP::Tick::MarkBodyDirty();
+        DP::Widgets::Refresh();
+        print("DFM: rest applied (gradual fat and pending muscle)");
         return true;
     }
 
@@ -131,7 +148,7 @@ namespace
         const auto& state = DP::State::Get();
         DP::BodyMorphs::Apply(state.Fat(), state.Muscle());
         DP::FaceMorphs::Apply(state.Fat());
-        print("DFM: morphs reaplicados");
+        print("DFM: morphs reapplied");
         return true;
     }
 
@@ -139,7 +156,7 @@ namespace
     {
         DP::FaceMorphs::Clear();
         DP::BodyMorphs::Clear();
-        print("DFM: morphs limpiados");
+        print("DFM: morphs cleared");
         return true;
     }
 
@@ -152,7 +169,7 @@ namespace
         DP::BodyMorphs::ResetCache();
         DP::Tick::MarkBodyDirty();
         DP::Tick::MarkFaceDirty();
-        print("DFM: estado reseteado");
+        print("DFM: state reset");
         return true;
     }
 
@@ -164,7 +181,7 @@ namespace
         DP::FaceMorphs::Clear();
         DP::Tick::MarkBodyDirty();
         DP::Tick::MarkFaceDirty();
-        print("DFM: configuración recargada");
+        print("DFM: configuration reloaded");
         return true;
     }
 
@@ -173,13 +190,13 @@ namespace
         auto* player = RE::PlayerCharacter::GetSingleton();
         auto* actorBase = player ? player->GetActorBase() : nullptr;
         if (!actorBase) {
-            print("DFM face: jugador no disponible");
+            print("DFM face: player unavailable");
             return false;
         }
 
         auto* face = DP::RaceMenu::FaceMorph();
         if (!face) {
-            print("DFM face: interfaz FaceMorph de RaceMenu no disponible");
+            print("DFM face: RaceMenu FaceMorph interface unavailable");
             return false;
         }
 
@@ -200,7 +217,7 @@ namespace
         auto* player = RE::PlayerCharacter::GetSingleton();
         auto* actorBase = player ? player->GetActorBase() : nullptr;
         if (!actorBase) {
-            print("DFM: jugador no disponible");
+            print("DFM: player unavailable");
             return false;
         }
 
@@ -217,7 +234,7 @@ namespace
         DP::Events::RefreshBaseline();
         char buffer[256]{};
         std::snprintf(buffer, sizeof(buffer),
-            "DFM: baseline actualizado a %.2f", DP::State::Get().BaselineWeight());
+            "DFM: baseline updated to %.2f", DP::State::Get().BaselineWeight());
         print(buffer);
         return true;
     }
@@ -233,22 +250,23 @@ namespace DP::DebugCommands
 
         auto* commands = RaceMenu::Commands();
         if (!commands) {
-            SKSE::log::warn("DebugCommands: interfaz Command no disponible");
+            SKSE::log::warn("DebugCommands: Command interface unavailable");
             return;
         }
 
-        commands->RegisterCommand("dfm_status", "Dynamic Physique: estado actual", &status);
+        commands->RegisterCommand("dfm_status", "Dynamic Physique: current status", &status);
         commands->RegisterCommand("dfm_setfat", "Dynamic Physique: dfm_setfat <0-1>", &setFat);
         commands->RegisterCommand("dfm_setmuscle", "Dynamic Physique: dfm_setmuscle <0-1>", &setMuscle);
-        commands->RegisterCommand("dfm_apply", "Dynamic Physique: reaplicar morphs", &apply);
-        commands->RegisterCommand("dfm_clear", "Dynamic Physique: limpiar morphs", &clear);
-        commands->RegisterCommand("dfm_reset", "Dynamic Physique: resetear estado", &reset);
-        commands->RegisterCommand("dfm_reload", "Dynamic Physique: recargar config.json", &reload);
-        commands->RegisterCommand("dfm_weight", "Dynamic Physique: ver Weight", &weight);
-        commands->RegisterCommand("dfm_face", "Dynamic Physique: ver morphs de cara extendidos", &faceStatus);
-        commands->RegisterCommand("dfm_captureweight", "Dynamic Physique: fijar el baseline al Weight actual", &captureWeight);
+        commands->RegisterCommand("dfm_sleep", "Dynamic Physique: apply rest (test)", &sleep);
+        commands->RegisterCommand("dfm_apply", "Dynamic Physique: reapply morphs", &apply);
+        commands->RegisterCommand("dfm_clear", "Dynamic Physique: clear morphs", &clear);
+        commands->RegisterCommand("dfm_reset", "Dynamic Physique: reset state", &reset);
+        commands->RegisterCommand("dfm_reload", "Dynamic Physique: reload config.json", &reload);
+        commands->RegisterCommand("dfm_weight", "Dynamic Physique: show Weight", &weight);
+        commands->RegisterCommand("dfm_face", "Dynamic Physique: show extended face morphs", &faceStatus);
+        commands->RegisterCommand("dfm_captureweight", "Dynamic Physique: set baseline to current Weight", &captureWeight);
 
         g_registered = true;
-        SKSE::log::info("DebugCommands: comandos dfm_* registrados");
+        SKSE::log::info("DebugCommands: dfm_* commands registered");
     }
 }

@@ -2,16 +2,16 @@
 
 namespace DP::FaceMorphs
 {
-    // Aplica los deltas de cara configurados sobre los 19 morphs vanilla.
-    // Solo se llama en límites (sueño, espera, cierre de RaceMenu, carga).
+    // Applies the configured face deltas over the 19 vanilla morphs.
+    // Only called at boundaries (sleep, wait, RaceMenu close, load).
     void Apply(float a_fat);
 
-    // Quita nuestro delta de la cara sin tocar el resto del preset.
+    // Removes our face delta without touching the rest of the preset.
     void Clear();
 
-    // Fuerza un rebuild del NiNode del jugador (cara/cuerpo).
+    // Forces a rebuild of the player's NiNode (face/body).
     void QueueNiNodeUpdate();
 
-    // Olvida los valores aplicados; se usa al cargar una partida.
+    // Forgets applied values; used when loading a save.
     void ResetCache();
 }

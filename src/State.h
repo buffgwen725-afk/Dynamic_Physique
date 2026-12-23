@@ -16,6 +16,9 @@ namespace DP
         float                     dailyTrainingPoints{ 0.0f };
         int                       dailyTrainingDay{ -1 };
         float                     baselineWeight{ 0.0f };
+        float                     pendingFat{ 0.0f };
+        float                     pendingFatHoursLeft{ 0.0f };
+        float                     pendingMuscle{ 0.0f };
         std::array<float, 19>     lastFaceDelta{};
         std::map<std::string, float> extendedFaceDelta;
         std::uint32_t             version{ 1 };
@@ -29,20 +32,25 @@ namespace DP
 
         void Reset();
 
-        // Suma puntos de comida y aplica el decay pendiente. a_excessPoints
-        // (puntos por encima del hambre de SunHelm) es lo que sube la grasa;
-        // a_totalPoints aporta la pequeña fracción de músculo/proteína.
-        // a_allowFatLoss solo permite reducir grasa si hay hambre/famélico.
-        // Base 0 sin cambios de morphs; el rango es [0, 1].
+        // Adds food points and applies pending decay. a_excessPoints
+        // (points above current hunger) are what increase fat;
+        // a_totalPoints provides the small muscle/protein fraction.
+        // a_allowFatLoss only allows reducing fat when hungry/starving.
+        // Base 0 leaves morphs untouched; the range is [0, 1].
         void AddFood(float a_totalPoints, float a_excessPoints, double a_gameHours, bool a_allowFatLoss = true);
 
-        // Suma puntos de entrenamiento, quema grasa (si a_allowFatLoss) y
-        // actualiza la marca de última actividad. Respeta el límite diario.
+        // Adds training points, burns fat (if a_allowFatLoss) and updates the
+        // last activity timestamp. Respects the daily cap.
         void AddTraining(float a_points, double a_gameHours, bool a_allowFatLoss = true);
 
-        // Aplica el paso del tiempo de juego. Es idempotente si no hay horas
-        // nuevas desde la última llamada. La grasa solo baja si a_allowFatLoss.
+        // Applies the passage of game time. Idempotent if there are no new
+        // hours since the last call. Fat only decreases if a_allowFatLoss.
+        // Also gradually releases pending food fat.
         void ApplyDecay(double a_gameHours, bool a_allowFatLoss = true);
+
+        // Applies the passage of time and converts accumulated training and
+        // protein gain into muscle. Called when waking from sleep.
+        void ApplySleep(double a_gameHours, bool a_allowFatLoss = true);
 
         void SetScores(float a_fat, float a_muscle);
         void SetBaselineWeight(float a_weight);
@@ -54,6 +62,11 @@ namespace DP
         [[nodiscard]] float DailyTrainingPoints() const { return dailyTrainingPoints_; }
         [[nodiscard]] int DailyTrainingDay() const { return dailyTrainingDay_; }
         [[nodiscard]] float BaselineWeight() const { return baselineWeight_; }
+        [[nodiscard]] float PendingFat() const { return pendingFat_; }
+        [[nodiscard]] float PendingFatHoursLeft() const { return pendingFatHoursLeft_; }
+        [[nodiscard]] float PendingMuscle() const { return pendingMuscle_; }
+        [[nodiscard]] float EstimatedPendingFatGain() const;
+        [[nodiscard]] float EstimatedPendingMuscleGain() const;
         [[nodiscard]] bool Initialized() const { return initialized_; }
 
         void SetFaceDelta(std::size_t a_index, float a_delta);
@@ -68,6 +81,8 @@ namespace DP
 
     private:
         void Clamp();
+        void AddPendingFat(float a_rawGain);
+        void ReleasePendingFat(double a_elapsedHours);
 
         float                 fat_{ 0.0f };
         float                 muscle_{ 0.0f };
@@ -76,6 +91,9 @@ namespace DP
         float                 dailyTrainingPoints_{ 0.0f };
         int                   dailyTrainingDay_{ -1 };
         float                 baselineWeight_{ 0.0f };
+        float                 pendingFat_{ 0.0f };
+        float                 pendingFatHoursLeft_{ 0.0f };
+        float                 pendingMuscle_{ 0.0f };
         bool                  initialized_{ false };
         std::array<float, 19> lastFaceDelta_{};
         std::map<std::string, float> extendedFaceDelta_;

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --text: #f2f2f2;
+    --soft: #c9c9c9;
+    --muted: #8f8f8f;
+    --hair: rgba(255, 255, 255, .14);
+    --hair2: rgba(255, 255, 255, .32);
+    --accent: #d8c38f;
+    --gold: #e0a84e;
+    --goldhi: #f6dc9c;
+    --bad: #d9614f;
+    --shadow: 0 0 4px rgba(0, 0, 0, .95), 0 0 2px rgba(0, 0, 0, .95);
+    --silver: #d8dbe2;
+    --line: var(--hair2);
+  }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: transparent; pointer-events: none;
+  }
+  body {
+    font-family: "Jost", "Cinzel", "Marcellus SC", Georgia, "Times New Roman", serif;
+    color: var(--text); text-shadow: var(--shadow); user-select: none;
+  }
+  #hud {
+    position: fixed; left: 1220px; top: 45px;
+    display: none; gap: 12px; align-items: flex-end;
+    transform: translate(-50%, -50%) scale(.9);
+    transform-origin: center center;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .75));
+  }
+  .slot {
+    position: relative; width: 58px; height: 66px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot::before {
+    content: ""; position: absolute; width: 42px; height: 42px;
+    border: 1px solid var(--line); transform: rotate(45deg);
+    background: linear-gradient(145deg, rgba(12, 15, 20, .55), rgba(5, 7, 10, .35));
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .18);
+  }
+  .slot::after {
+    content: "◇"; position: absolute; top: -8px; left: 50%;
+    transform: translateX(-50%); color: var(--gold);
+    font-size: 8px; opacity: .8;
+  }
+  svg {
+    position: relative; z-index: 1; width: 38px; height: 46px;
+    overflow: visible;
+  }
+  .num {
+    position: absolute; z-index: 2; left: 50%; bottom: 1px;
+    transform: translateX(-50%);
+    font-size: 11px; letter-spacing: .04em; color: var(--silver);
+    text-shadow: 0 1px 2px #000, 0 0 3px #000;
+    white-space: nowrap;
+  }
+  .empty .num { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="slot" id="fatSlot" title="Fat">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <clipPath id="fatClip">
+          <path d="M32 5 C37 5 41 9 41 14 C41 18 39 21 36 23 C45 26 51 34 54 44 C57 52 52 58 43 59 C37 60 27 60 21 59 C12 58 7 52 10 44 C13 34 19 26 28 23 C25 21 23 18 23 14 C23 9 27 5 32 5 Z"/>
+        </clipPath>
+      </defs>
+      <path d="M32 5 C37 5 41 9 41 14 C41 18 39 21 36 23 C45 26 51 34 54 44 C57 52 52 58 43 59 C37 60 27 60 21 59 C12 58 7 52 10 44 C13 34 19 26 28 23 C25 21 23 18 23 14 C23 9 27 5 32 5 Z"
+            fill="rgba(10,12,16,.55)" stroke="var(--line)" stroke-width="1.4"/>
+      <rect id="fatFill" x="0" y="60" width="64" height="0" fill="var(--gold)" opacity=".42" clip-path="url(#fatClip)"/>
+      <path d="M24 43 C29 49 38 50 44 44" fill="none" stroke="var(--muted)" stroke-width="1"/>
+    </svg>
+    <span class="num" id="fatNum"></span>
+  </div>
+
+  <div class="slot" id="muscleSlot" title="Muscle">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <clipPath id="muscleClip">
+          <path d="M6 48 C6 40 10 34 18 32 C20 25 26 21 33 22 C39 23 42 27 42 32 L42 18 C42 14 44 10 48 8 C52 6 56 8 56 12 L56 34 C56 44 50 52 40 54 L16 58 C10 59 6 55 6 48 Z"/>
+        </clipPath>
+      </defs>
+      <path d="M6 48 C6 40 10 34 18 32 C20 25 26 21 33 22 C39 23 42 27 42 32 L42 18 C42 14 44 10 48 8 C52 6 56 8 56 12 L56 34 C56 44 50 52 40 54 L16 58 C10 59 6 55 6 48 Z"
+            fill="rgba(10,12,16,.55)" stroke="var(--line)" stroke-width="1.4"/>
+      <rect id="muscleFill" x="0" y="60" width="64" height="0" fill="#c98b6b" opacity=".45" clip-path="url(#muscleClip)"/>
+      <path d="M22 37 C27 35 33 35 38 38" fill="none" stroke="var(--muted)" stroke-width="1"/>
+    </svg>
+    <span class="num" id="muscleNum"></span>
+  </div>
+</div>
+<script>
+  const hud = document.getElementById('hud');
+  const slots = {
+    fat: {
+      fill: document.getElementById('fatFill'),
+      num: document.getElementById('fatNum'),
+      el: document.getElementById('fatSlot')
+    },
+    muscle: {
+      fill: document.getElementById('muscleFill'),
+      num: document.getElementById('muscleNum'),
+      el: document.getElementById('muscleSlot')
+    }
+  };
+
+  function clampPercent(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(100, n));
+  }
+
+  function applyNumber(which, data, mode) {
+    const s = slots[which];
+    if (!s) return;
+    if (!mode) {
+      s.num.textContent = '';
+      s.num.style.display = 'none';
+      return;
+    }
+    s.num.style.display = 'block';
+    s.num.textContent = Math.round(clampPercent(data.percent)) + '%';
+  }
+
+  function setFill(which, data) {
+    const s = slots[which];
+    if (!s) return;
+    const pct = clampPercent(data.percent);
+    const height = 56 * pct / 100;
+    s.fill.setAttribute('y', String(60 - height));
+    s.fill.setAttribute('height', String(height));
+    s.el.classList.toggle('empty', pct <= 0.05);
+  }
+
+  window.setHudVisible = function (v) {
+    hud.style.display = (v === '1' || v === 1 || v === true) ? 'flex' : 'none';
+  };
+
+  window.setHudState = function (json) {
+    try {
+      const s = JSON.parse(json || '{}');
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      hud.style.left = ((s.x ?? 1220) / 1280 * vw) + 'px';
+      hud.style.top = ((s.y ?? 45) / 720 * vh) + 'px';
+      hud.style.transform = 'translate(-50%, -50%) scale(' + (s.scale ?? 0.9) + ')';
+      hud.style.display = s.visible === false ? 'none' : 'flex';
+      for (const k of ['fat', 'muscle']) {
+        const d = s[k] || {};
+        const el = slots[k]?.el;
+        if (el) el.style.display = d.visible === false ? 'none' : '';
+        setFill(k, d);
+        applyNumber(k, d, s.numberMode || 0);
+      }
+    } catch (e) {
+      // Never let a bad state break the HUD.
+    }
+  };
+</script>
+</body>
+</html>

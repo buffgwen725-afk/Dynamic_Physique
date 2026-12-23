@@ -1,9 +1,11 @@
 #include "Config.h"
 #include "DebugCommands.h"
 #include "Events.h"
+#include "McmStats.h"
 #include "RaceMenu.h"
 #include "Serialization.h"
 #include "Tick.h"
+#include "Widgets.h"
 
 #include <SKSE/SKSE.h>
 #include <SKSE/Logger.h>
@@ -29,6 +31,9 @@ namespace
             DP::Events::Register();
             DP::Events::EnsureBaseline();
             DP::Tick::MarkBodyDirty();
+            DP::Widgets::Register();
+            DP::McmStats::ResetCache();
+            DP::McmStats::RequestUpdate(false);
             break;
 
         case SKSE::MessagingInterface::kNewGame:
@@ -39,6 +44,10 @@ namespace
             DP::Events::EnsureBaseline();
             DP::Tick::OnLoadGame();
             DP::Tick::MarkBodyDirty();
+            DP::Widgets::Register();
+            DP::Widgets::OnLoadGame();
+            DP::McmStats::ResetCache();
+            DP::McmStats::RequestUpdate(false);
             break;
 
         default:
@@ -56,7 +65,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     SKSE::log::init();
 
-    SKSE::log::info("DynamicPhysique: cargando plugin v1.0.0");
+    SKSE::log::info("DynamicPhysique: loading plugin v1.0.0");
 
     DP::Config::Load();
     DP::Tick::Install();
@@ -64,12 +73,12 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 
     auto* messaging = SKSE::GetMessagingInterface();
     if (!messaging) {
-        SKSE::log::error("DynamicPhysique: SKSE messaging interface no disponible");
+        SKSE::log::error("DynamicPhysique: SKSE messaging interface unavailable");
         return false;
     }
 
     if (!messaging->RegisterListener(OnSKSEMessage)) {
-        SKSE::log::error("DynamicPhysique: no se pudo registrar el listener SKSE");
+        SKSE::log::error("DynamicPhysique: could not register SKSE listener");
         return false;
     }
 
@@ -77,6 +86,6 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
     DP::DebugCommands::Register();
     DP::Events::Register();
 
-    SKSE::log::info("DynamicPhysique: plugin inicializado");
+    SKSE::log::info("DynamicPhysique: plugin initialized");
     return true;
 }

@@ -52,6 +52,7 @@ namespace DP
         float dailyTrainingCap{ 30.0f };
         float fatGainCurve{ 1.0f };
         float muscleGainCurve{ 1.0f };
+        float fatAbsorptionHours{ 8.0f };
     };
 
     struct FoodSettings
@@ -103,6 +104,17 @@ namespace DP
         bool        logMissingMorphs{ false };
     };
 
+    struct HudSettings
+    {
+        bool showHud{ true };
+        bool showFat{ true };
+        bool showMuscle{ true };
+        int  labelMode{ 1 };  // 0 = none, 1 = percent
+        int  x{ 1220 };
+        int  y{ 45 };
+        int  scalePercent{ 60 };
+    };
+
     class Config
     {
     public:
@@ -119,6 +131,7 @@ namespace DP
         FaceSettings     face;
         TimingSettings   timing;
         CompatSettings   compat;
+        HudSettings      hud;
         int              schemaVersion{ 1 };
 
     private:

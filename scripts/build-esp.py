@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Genera el ESP ligero (ESL-flagged) de la quest MCM de Dynamic Physique.
+"""Generates the lightweight (ESL-flagged) ESP for the Dynamic Physique MCM quest.
 
-No necesita xEdit ni el Creation Kit. El plugin contiene solo:
-- La quest DFM_MCMQuest (Start Game Enabled, Starts Enabled, Run Once).
-- El script MCM_ConfigBase con ModName y las 5 paginas del MCM.
-- El alias PlayerAlias con SKI_PlayerLoadGameAlias.
-- Un unico master: Skyrim.esm.
+Does not need xEdit or the Creation Kit. The plugin contains only:
+- The DFM_MCMQuest quest (Start Game Enabled, Starts Enabled, Run Once).
+- The MCM_ConfigBase script with ModName and the 7 MCM pages.
+- The PlayerAlias alias with SKI_PlayerLoadGameAlias.
+- A single master: Skyrim.esm.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ MOD_NAME = "DynamicPhysique"
 QUEST_EDID = "DFM_MCMQuest"
 QUEST_FULL = "Dynamic Physique"
 QUEST_FIXED_FORMID = 0x01000800
-PAGES = ["Progression", "Food", "Face", "Timing", "Compatibility"]
+PAGES = ["Progression", "Stats", "Food", "Face", "HUD", "Timing", "Compatibility"]
 DNAM = bytes.fromhex("11 01 00 ff 00 00 00 00 00 00 00 00")
 
 
@@ -117,9 +117,9 @@ def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("DynamicPhysique.esp")
     data = build_esp()
     path.write_bytes(data)
-    print(f"Generado {path} ({len(data)} bytes)")
+    print(f"Generated {path} ({len(data)} bytes)")
     print(f"  Quest {QUEST_EDID}: {QUEST_FULL}")
-    print(f"  FormID fijo 0x{QUEST_FIXED_FORMID:08X}, master Skyrim.esm")
+    print(f"  Fixed FormID 0x{QUEST_FIXED_FORMID:08X}, master Skyrim.esm")
     print(f"  ModName={MOD_NAME!r}, Pages={PAGES}")
     return 0
 

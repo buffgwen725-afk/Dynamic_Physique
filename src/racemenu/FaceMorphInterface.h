@@ -53,8 +53,8 @@ private:
 
 static_assert(sizeof(SKEEFixedString) == 0x28);
 
-// Interfaz "FaceMorph" registrada por skee64 en InterfaceExchangeMessage.
-// Orden de vtable verificado contra skee64.dll 0.5.0.0-beta (PDB):
+// "FaceMorph" interface registered by skee64 in InterfaceExchangeMessage.
+// Vtable order verified against skee64.dll 0.5.0.0-beta (PDB):
 // destructor, GetVersion, Revert, GetMorphValueByName, SetMorphValue.
 class IFaceMorphInterface : public IPluginInterface
 {

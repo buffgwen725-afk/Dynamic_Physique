@@ -17,8 +17,8 @@ namespace
     IActorUpdateManager* g_actorUpdates{ nullptr };
     ICommandInterface* g_commands{ nullptr };
 
-    // RaceMenu registra su listener bajo el nombre del plugin. Probamos los
-    // nombres conocidos y, por último, broadcast.
+    // RaceMenu registers its listener under the plugin name. Try the known
+    // names and, last, broadcast.
     const char* const kReceivers[]{
         "skee64",
         "skee64.dll",
@@ -38,7 +38,7 @@ namespace DP::RaceMenu
 
         auto* messaging = SKSE::GetMessagingInterface();
         if (!messaging) {
-            SKSE::log::error("RaceMenu: SKSE messaging interface no disponible");
+            SKSE::log::error("RaceMenu: SKSE messaging interface unavailable");
             return false;
         }
 
@@ -60,12 +60,12 @@ namespace DP::RaceMenu
                 const auto version = candidate->GetVersion();
                 if (version < IBodyMorphInterface::kPluginVersion2) {
                     SKSE::log::warn(
-                        "RaceMenu: BodyMorph v{} demasiado antiguo; se usa el fallback NiOverride",
+                        "RaceMenu: BodyMorph v{} too old; using NiOverride fallback",
                         version);
                 } else {
                     g_bodyMorph = candidate;
                     SKSE::log::info(
-                        "RaceMenu: BodyMorph v{} obtenido (receptor '{}')",
+                        "RaceMenu: BodyMorph v{} obtained (receiver '{}')",
                         version,
                         receiver ? receiver : "<broadcast>");
                 }
@@ -75,7 +75,7 @@ namespace DP::RaceMenu
             if (updates) {
                 g_actorUpdates = static_cast<IActorUpdateManager*>(updates);
                 SKSE::log::info(
-                    "RaceMenu: ActorUpdateManager v{} obtenido",
+                    "RaceMenu: ActorUpdateManager v{} obtained",
                     g_actorUpdates->GetVersion());
             }
 
@@ -84,17 +84,17 @@ namespace DP::RaceMenu
                 auto* candidate = static_cast<IFaceMorphInterface*>(face);
                 const auto version = candidate->GetVersion();
                 g_faceMorph = candidate;
-                SKSE::log::info("RaceMenu: FaceMorph v{} obtenido (receptor '{}')", version, receiver ? receiver : "<broadcast>");
+                SKSE::log::info("RaceMenu: FaceMorph v{} obtained (receiver '{}')", version, receiver ? receiver : "<broadcast>");
             }
 
             auto* commands = message.interfaceMap->QueryInterface("Command");
             if (commands) {
                 auto* candidate = static_cast<ICommandInterface*>(commands);
                 const auto version = candidate->GetVersion();
-                // RaceMenu expone Command con GetVersion() = 0; sigue siendo
-                // válida para registrar los comandos dfm_*.
+                // RaceMenu exposes Command with GetVersion() = 0; it is still
+                // valid for registering the dfm_* commands.
                 g_commands = candidate;
-                SKSE::log::info("RaceMenu: Command v{} obtenido", version);
+                SKSE::log::info("RaceMenu: Command v{} obtained", version);
             }
 
             if (g_bodyMorph) {
@@ -102,16 +102,16 @@ namespace DP::RaceMenu
                 DP::Tick::MarkFaceDirty();
                 if (!g_actorUpdates) {
                     SKSE::log::warn(
-                        "RaceMenu: ActorUpdateManager no disponible; "
-                        "se usará UpdateModelWeight directo");
+                        "RaceMenu: ActorUpdateManager unavailable; "
+                        "using UpdateModelWeight directly");
                 }
                 return true;
             }
         }
 
         SKSE::log::warn(
-            "RaceMenu: BodyMorph no disponible. "
-            "¿RaceMenu/skee64 cargado y con BodyMorph habilitado?");
+            "RaceMenu: BodyMorph unavailable. "
+            "Is RaceMenu/skee64 loaded with BodyMorph enabled?");
         return false;
     }
 

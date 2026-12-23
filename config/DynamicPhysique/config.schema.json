@@ -61,6 +61,11 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 10
+        },
+        "fatAbsorptionHours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 168
         }
       }
     },
@@ -254,6 +259,41 @@
         },
         "logMissingMorphs": {
           "type": "boolean"
+        }
+      }
+    },
+    "hud": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "showFat": {
+          "type": "boolean"
+        },
+        "showMuscle": {
+          "type": "boolean"
+        },
+        "labelMode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1279
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 719
+        },
+        "scalePercent": {
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 200
         }
       }
     }

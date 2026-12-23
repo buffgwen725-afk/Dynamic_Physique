@@ -8,6 +8,7 @@
 #include <SKSE/Interfaces.h>
 #include <SKSE/Logger.h>
 
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -16,7 +17,8 @@ namespace
 {
     constexpr std::uint32_t kPluginUID = 0x44504859;  // DPHY
     constexpr std::uint32_t kRecordType = 0x44504831; // DPH1
-    constexpr std::uint32_t kRecordVersion = 1;
+    constexpr std::uint32_t kRecordVersion = 2;
+    constexpr std::uint32_t kMinRecordVersion = 1;
 
 #pragma pack(push, 1)
     struct PersistedState
@@ -57,16 +59,16 @@ namespace
         std::memcpy(persisted.faceDelta, snapshot.lastFaceDelta.data(), sizeof(persisted.faceDelta));
 
         if (!a_interface->OpenRecord(kRecordType, kRecordVersion)) {
-            SKSE::log::error("Serialization: no se pudo abrir el registro de guardado");
+            SKSE::log::error("Serialization: could not open save record");
             return;
         }
 
         if (!a_interface->WriteRecordData(persisted)) {
-            SKSE::log::error("Serialization: no se pudo escribir el estado");
+            SKSE::log::error("Serialization: could not write state");
             return;
         }
 
-        // Deltas de morphs extendidos de RaceMenu (RANs/CME/NSK/EFM), por nombre.
+        // RaceMenu extended morph deltas (RANs/CME/NSK/EFM), by name.
         const auto extendedCount = static_cast<std::uint32_t>(snapshot.extendedFaceDelta.size());
         a_interface->WriteRecordData(extendedCount);
         for (const auto& [name, delta] : snapshot.extendedFaceDelta) {
@@ -79,8 +81,17 @@ namespace
             a_interface->WriteRecordData(delta);
         }
 
-        SKSE::log::info("Serialization: estado guardado (fat={:.3f}, muscle={:.3f}, faceExtra={})",
-            snapshot.fat, snapshot.muscle, extendedCount);
+        // Pending progress block (version 2): digesting fat and muscle
+        // waiting to be applied on sleep.
+        const std::array<float, 3> pending{
+            snapshot.pendingFat,
+            snapshot.pendingFatHoursLeft,
+            snapshot.pendingMuscle
+        };
+        a_interface->WriteRecordData(pending.data(), static_cast<std::uint32_t>(pending.size() * sizeof(float)));
+
+        SKSE::log::info("Serialization: state saved (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={})",
+            snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle, extendedCount);
     }
 
     void loadCallback(SKSE::SerializationInterface* a_interface)
@@ -98,29 +109,29 @@ namespace
                 continue;
             }
 
-            // Leer el tamano declarado permite que futuras versiones anadan
-            // campos sin romper la carga de registros antiguos.
+            // Reading the declared size lets future versions add fields
+            // without breaking loading of older records.
             constexpr std::uint32_t kMaxRecordBytes = 4096;
             if (length < sizeof(PersistedState) || length > kMaxRecordBytes) {
-                SKSE::log::error("Serialization: tamaño de registro inesperado ({})", length);
+                SKSE::log::error("Serialization: unexpected record size ({})", length);
                 continue;
             }
 
             std::vector<std::uint8_t> buffer(length);
             const auto read = a_interface->ReadRecordData(buffer.data(), length);
             if (read < sizeof(PersistedState)) {
-                SKSE::log::error("Serialization: lectura incompleta ({} de {} bytes)",
+                SKSE::log::error("Serialization: incomplete read ({} of {} bytes)",
                     read, length);
                 continue;
             }
             if (read != length) {
-                SKSE::log::warn("Serialization: registro parcial ({} de {} bytes)", read, length);
+                SKSE::log::warn("Serialization: partial record ({} of {} bytes)", read, length);
             }
 
             PersistedState persisted{};
             std::memcpy(&persisted, buffer.data(), sizeof(persisted));
-            if (persisted.version != kRecordVersion) {
-                SKSE::log::warn("Serialization: versión {} no soportada", persisted.version);
+            if (persisted.version < kMinRecordVersion || persisted.version > kRecordVersion) {
+                SKSE::log::warn("Serialization: version {} not supported", persisted.version);
                 continue;
             }
 
@@ -135,7 +146,7 @@ namespace
             snapshot.initialized = persisted.initialized != 0;
             std::memcpy(snapshot.lastFaceDelta.data(), persisted.faceDelta, sizeof(persisted.faceDelta));
 
-            // Bloque opcional de deltas de cara extendidos (registros antiguos no lo tienen).
+            // Optional extended face delta block (older records do not have it).
             std::size_t offset = sizeof(PersistedState);
             if (buffer.size() >= offset + sizeof(std::uint32_t)) {
                 std::uint32_t extendedCount{ 0 };
@@ -162,13 +173,22 @@ namespace
                 }
             }
 
+            // Optional pending progress block (version 2+ records).
+            if (persisted.version >= 2 && buffer.size() >= offset + 3 * sizeof(float)) {
+                std::array<float, 3> pending{};
+                std::memcpy(pending.data(), buffer.data() + offset, pending.size() * sizeof(float));
+                snapshot.pendingFat = pending[0];
+                snapshot.pendingFatHoursLeft = pending[1];
+                snapshot.pendingMuscle = pending[2];
+            }
+
             DP::State::Get().Restore(snapshot);
             DP::BodyMorphs::ResetCache();
             DP::FaceMorphs::ResetCache();
             DP::Tick::OnLoadGame();
 
-            SKSE::log::info("Serialization: estado cargado (fat={:.3f}, muscle={:.3f}, faceExtra={})",
-                snapshot.fat, snapshot.muscle, snapshot.extendedFaceDelta.size());
+            SKSE::log::info("Serialization: state loaded (fat={:.3f}, muscle={:.3f}, pendingFat={:.4f}, pendingMuscle={:.4f}, faceExtra={})",
+                snapshot.fat, snapshot.muscle, snapshot.pendingFat, snapshot.pendingMuscle, snapshot.extendedFaceDelta.size());
         }
     }
 
@@ -179,7 +199,7 @@ namespace
         DP::BodyMorphs::ResetCache();
         DP::FaceMorphs::ResetCache();
         DP::Tick::OnLoadGame();
-        SKSE::log::info("Serialization: estado revertido (nueva partida/menú)");
+        SKSE::log::info("Serialization: state reverted (new game/menu)");
     }
 }
 
@@ -189,7 +209,7 @@ namespace DP::Serialization
     {
         auto* serialization = SKSE::GetSerializationInterface();
         if (!serialization) {
-            SKSE::log::error("Serialization: interfaz de serialización no disponible");
+            SKSE::log::error("Serialization: serialization interface unavailable");
             return false;
         }
 
@@ -198,7 +218,7 @@ namespace DP::Serialization
         serialization->SetLoadCallback(loadCallback);
         serialization->SetRevertCallback(revertCallback);
 
-        SKSE::log::info("Serialization: co-save registrado");
+        SKSE::log::info("Serialization: co-save registered");
         return true;
     }
 }

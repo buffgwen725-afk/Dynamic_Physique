@@ -17,6 +17,11 @@ Exception (with Corresponding Source). See `licenses/CommonLibSSE-NG-COPYING.txt
   https://github.com/alandtse/CommonLibSSE-NG
 - **nlohmann/json** v3.12.0 — MIT License. Copyright (c) 2013-2025 Niels Lohmann.
   Source: https://github.com/nlohmann/json
+- **Magelight UI public API header** (`src/third_party/MagelightUI_API.h`) —
+  copied from Severause/MagelightUI via OMilkEconomy's API header; MIT License.
+  Used only for the optional click-through HUD view; resolved at runtime via
+  `GetModuleHandleW`/`GetProcAddress` with no link dependency. Magelight UI is
+  by Severause and contributors.
 - **RaceMenu plugin interface header** (`src/racemenu/IPluginInterface.h`) —
   copied from the RaceMenu modder resource for `IBodyMorphInterface` /
   `IActorUpdateManager` interoperability. RaceMenu is by Expired6978 and
@@ -26,6 +31,7 @@ Exception (with Corresponding Source). See `licenses/CommonLibSSE-NG-COPYING.txt
   2007 MITSUNARI Shigeo). They are not part of the mod's runtime payload.
 
 Runtime dependencies that are not bundled: SKSE64, Address Library for SKSE
-Plugins / VR Address Library, RaceMenu, OBody NG, SunHelm, Pumping Iron, UIHOLD
-or SkyUI + MCM Helper, and any body meshes/body slide morphs. They remain under
+Plugins / VR Address Library, RaceMenu, OBody NG, SunHelm or Last Seed, Pumping
+Iron, UIHOLD or SkyUI + MCM Helper, optional Magelight UI for HUD widgets, and
+any body meshes/body slide morphs. They remain under
 the terms of their respective authors.

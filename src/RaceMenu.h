@@ -7,11 +7,11 @@ class ICommandInterface;
 
 namespace DP::RaceMenu
 {
-    // Pide las interfaces públicas a RaceMenu vía InterfaceExchangeMessage.
-    // Es idempotente: si ya las tenemos, no vuelve a pedirlas.
+    // Requests RaceMenu's public interfaces via InterfaceExchangeMessage.
+    // Idempotent: if we already have them, it does not request them again.
     bool RequestInterfaces();
 
-    // Punteros propiedad de RaceMenu; válidos durante la sesión.
+    // Pointers owned by RaceMenu; valid for the session.
     [[nodiscard]] IBodyMorphInterface* BodyMorph();
     [[nodiscard]] IFaceMorphInterface* FaceMorph();
     [[nodiscard]] IActorUpdateManager* ActorUpdates();

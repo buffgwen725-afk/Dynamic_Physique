@@ -53,8 +53,8 @@ namespace
             return x * x * (3.0f - 2.0f * x);
         }
 
-        // easeOut (por defecto): mismo máximo en x=1, pero más pronunciado
-        // en el rango medio con easingPower > 2.
+        // easeOut (default): same maximum at x=1, but steeper
+        // in the mid range with easingPower > 2.
         const auto power = (std::max)(0.1f, a_power);
         return 1.0f - std::pow(1.0f - x, power);
     }
@@ -67,8 +67,8 @@ namespace
 
         const auto shaped = ease(a_settings.easing, a_score, a_settings.easingPower);
         const auto raw = shaped * a_weight * a_settings.maxMorph;
-        // Los pesos negativos permiten que una capa (p. ej. grasa) reduzca
-        // definición de la base (p. ej. abdominales) para un aspecto más tapado.
+        // Negative weights let one layer (e.g. fat) reduce definition from
+        // the base (e.g. abs) for a softer, more covered look.
         return (std::clamp)(raw, -a_settings.morphCap, a_settings.morphCap);
     }
 
@@ -127,7 +127,7 @@ namespace
 
         if (!g_fallbackLogged) {
             g_fallbackLogged = true;
-            SKSE::log::warn("BodyMorphs: usando fallback NiOverride por VM");
+            SKSE::log::warn("BodyMorphs: using NiOverride fallback via VM");
         }
         return setMorphFallback(a_player, a_name, a_key, a_value);
     }
@@ -152,7 +152,7 @@ namespace
             const auto it = a_cache.find(slider.name);
             const bool hasCache = it != a_cache.end();
             if (!hasCache && std::abs(target) < kValueEpsilon) {
-                // Base neutra: no escribir claves ni tocar morphs en score 0.
+                // Neutral base: do not write keys or touch morphs at score 0.
                 continue;
             }
             if (hasCache && std::abs(it->second - target) < kValueEpsilon) {
@@ -208,8 +208,8 @@ namespace DP::BodyMorphs
             return;
         }
 
-        // UpdateModelWeight es el commit que usa NiOverride/RaceMenu.
-        // IActorUpdateManager queda disponible para batching futuro.
+        // UpdateModelWeight is the commit used by NiOverride/RaceMenu.
+        // IActorUpdateManager remains available for future batching.
         if (body) {
             body->UpdateModelWeight(player, false);
         } else {
@@ -249,6 +249,6 @@ namespace DP::BodyMorphs
         }
 
         ResetCache();
-        SKSE::log::info("BodyMorphs: claves {} y {} limpiadas", kFatKey, kMuscleKey);
+        SKSE::log::info("BodyMorphs: keys {} and {} cleared", kFatKey, kMuscleKey);
     }
 }

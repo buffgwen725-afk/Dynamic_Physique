@@ -2,14 +2,14 @@
 
 namespace DP::BodyMorphs
 {
-    // Invalida la caché de valores aplicados. En el siguiente Apply se
-    // reescriben todos los sliders de nuestras claves.
+    // Invalidates the cache of applied values. The next Apply rewrites
+    // every slider for our keys.
     void ResetCache();
 
-    // Aplica DFM_Fat / DFM_Muscle al jugador. Debe llamarse en el hilo
-    // principal (idealmente desde una SKSE task).
+    // Applies DFM_Fat / DFM_Muscle to the player. Must be called on the main
+    // thread (ideally from an SKSE task).
     void Apply(float a_fat, float a_muscle);
 
-    // Borra únicamente nuestras claves y actualiza el cuerpo.
+    // Clears only our keys and updates the body.
     void Clear();
 }

@@ -10,13 +10,13 @@
       "content": [
         {
           "type": "header",
-          "text": "Food and training"
+          "text": "Food, training and rest"
         },
         {
           "id": "fFatGainPerPoint:State",
           "type": "slider",
           "text": "Fat gain per excess food point",
-          "help": "How much fat score each food point consumed above current SunHelm hunger adds. Eating only to satisfy hunger does not add fat.",
+          "help": "How much fat score excess food adds in total. It is absorbed gradually over the Fat absorption time. Eating only to satisfy hunger does not add fat.",
           "valueOptions": {
             "min": 1e-05,
             "max": 0.002,
@@ -26,10 +26,23 @@
           }
         },
         {
+          "id": "fFatAbsorptionHours:State",
+          "type": "slider",
+          "text": "Fat absorption time (hours)",
+          "help": "Game hours over which excess food fat is gradually absorbed. 0 = instant.",
+          "valueOptions": {
+            "min": 0.0,
+            "max": 48.0,
+            "step": 0.5,
+            "defaultValue": 8.0,
+            "sourceType": "ModSettingFloat"
+          }
+        },
+        {
           "id": "fMuscleGainPerTrainingPoint:State",
           "type": "slider",
           "text": "Muscle per training point",
-          "help": "How much muscle a skill-up adds.",
+          "help": "How much muscle a training point adds when you sleep.",
           "valueOptions": {
             "min": 0.001,
             "max": 0.1,
@@ -42,7 +55,7 @@
           "id": "fMuscleGainPerFoodPoint:State",
           "type": "slider",
           "text": "Muscle per food point",
-          "help": "Small protein contribution from food.",
+          "help": "Small protein contribution from food; applied when you sleep.",
           "valueOptions": {
             "min": 0.0,
             "max": 0.001,
@@ -55,7 +68,7 @@
           "id": "fFatBurnPerTrainingPoint:State",
           "type": "slider",
           "text": "Fat burn per training point",
-          "help": "Calories burned by training.",
+          "help": "Fat burned by training while hungry.",
           "valueOptions": {
             "min": 0.0,
             "max": 0.01,
@@ -68,7 +81,7 @@
           "id": "fDailyTrainingCap:State",
           "type": "slider",
           "text": "Daily training cap",
-          "help": "Maximum training points counted per game day.",
+          "help": "Maximum training points counted per game day. Pending muscle is applied when you sleep.",
           "valueOptions": {
             "min": 0.0,
             "max": 100.0,
@@ -276,6 +289,96 @@
       ]
     },
     {
+      "pageDisplayName": "Stats",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Current progress"
+        },
+        {
+          "id": "sStatsFat:Stats",
+          "type": "text",
+          "text": "Fat",
+          "help": "Current fat progress; drives body and face changes.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "0.0% (Lean)"
+          }
+        },
+        {
+          "id": "sStatsMuscle:Stats",
+          "type": "text",
+          "text": "Muscle",
+          "help": "Current muscle progress; drives body changes only.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "0.0% (Untrained)"
+          }
+        },
+        {
+          "id": "sStatsPendingFat:Stats",
+          "type": "text",
+          "text": "Fat digesting",
+          "help": "Excess food fat still waiting to be absorbed gradually over game time.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "0.0%"
+          }
+        },
+        {
+          "id": "sStatsPendingMuscle:Stats",
+          "type": "text",
+          "text": "Muscle waiting for sleep",
+          "help": "Muscle growth from training and food waiting to apply. It is added when you sleep.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "0.0%"
+          }
+        },
+        {
+          "id": "sStatsTraining:Stats",
+          "type": "text",
+          "text": "Training today",
+          "help": "Training points counted in the current game day.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "0.0 / 30"
+          }
+        },
+        {
+          "id": "sStatsHunger:Stats",
+          "type": "text",
+          "text": "Hunger",
+          "help": "Current hunger from your survival mod.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "n/a"
+          }
+        },
+        {
+          "id": "sStatsWeight:Stats",
+          "type": "text",
+          "text": "Weight (base / current)",
+          "help": "Baseline and current vanilla Weight.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "n/a"
+          }
+        },
+        {
+          "id": "sStatsProvider:Stats",
+          "type": "text",
+          "text": "Survival provider",
+          "help": "Active food and hunger provider selected during installation.",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "SunHelm"
+          }
+        }
+      ]
+    },
+    {
       "pageDisplayName": "Food",
       "cursorFillMode": "topToBottom",
       "content": [
@@ -381,7 +484,8 @@
             "step": 0.01,
             "defaultValue": 0.5,
             "sourceType": "ModSettingFloat"
-          }
+          },
+          "help": "Scale applied to face morph weights as fat rises. Muscle never changes the face."
         },
         {
           "id": "fThreshold:Face",
@@ -407,6 +511,106 @@
             "step": 1.0,
             "defaultValue": 12.0,
             "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "HUD",
+      "cursorFillMode": "topToBottom",
+      "content": [
+        {
+          "type": "header",
+          "text": "Widgets"
+        },
+        {
+          "id": "bShowHud:HUD",
+          "type": "toggle",
+          "text": "Enable HUD widgets",
+          "help": "Show the fat and muscle widgets on the Magelight HUD.",
+          "valueOptions": {
+            "defaultValue": true,
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "id": "bShowFat:HUD",
+          "type": "toggle",
+          "text": "Show fat icon",
+          "help": "Show the fat progress icon.",
+          "valueOptions": {
+            "defaultValue": true,
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "id": "bShowMuscle:HUD",
+          "type": "toggle",
+          "text": "Show muscle icon",
+          "help": "Show the muscle progress icon.",
+          "valueOptions": {
+            "defaultValue": true,
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "id": "iLabelMode:HUD",
+          "type": "stepper",
+          "text": "Number over icons",
+          "help": "Optional percentage shown over each widget icon.",
+          "valueOptions": {
+            "options": [
+              "None",
+              "Percent"
+            ],
+            "sourceType": "ModSettingInt",
+            "defaultValue": 1
+          }
+        },
+        {
+          "type": "header",
+          "text": "Placement"
+        },
+        {
+          "id": "iHudX:HUD",
+          "type": "slider",
+          "text": "HUD X",
+          "help": "Horizontal HUD position on Magelight's 1280-wide grid.",
+          "valueOptions": {
+            "min": 0,
+            "max": 1279,
+            "step": 1,
+            "formatString": "{0:0.##}",
+            "sourceType": "ModSettingInt",
+            "defaultValue": 1220
+          }
+        },
+        {
+          "id": "iHudY:HUD",
+          "type": "slider",
+          "text": "HUD Y",
+          "help": "Vertical HUD position on Magelight's 720-high grid.",
+          "valueOptions": {
+            "min": 0,
+            "max": 719,
+            "step": 1,
+            "formatString": "{0:0.##}",
+            "sourceType": "ModSettingInt",
+            "defaultValue": 45
+          }
+        },
+        {
+          "id": "iHudScalePercent:HUD",
+          "type": "slider",
+          "text": "HUD scale",
+          "help": "HUD scale percentage.",
+          "valueOptions": {
+            "min": 25,
+            "max": 200,
+            "step": 5,
+            "formatString": "{0:0.##}%",
+            "sourceType": "ModSettingInt",
+            "defaultValue": 60
           }
         }
       ]

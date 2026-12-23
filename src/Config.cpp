@@ -108,8 +108,8 @@ namespace
 
         const auto user = readIniFile(userPath);
         if (user.empty()) {
-            // El JSON es la fuente por defecto. MCM solo manda cuando el
-            // usuario ya guardó valores en MCM/Settings.
+            // The JSON file is the default source. MCM only takes precedence
+            // when the user has already saved values in MCM/Settings.
             return false;
         }
 
@@ -123,7 +123,7 @@ namespace
                     a_target = (std::clamp)(std::stof(*value), a_min, a_max);
                     ++applied;
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Config: valor MCM inválido {}.{}='{}'", a_section, a_key, *value);
+                    SKSE::log::warn("Config: invalid MCM value {}.{}='{}'", a_section, a_key, *value);
                 }
             }
         };
@@ -134,7 +134,7 @@ namespace
                     a_target = (std::clamp)(static_cast<int>(std::lround(std::stof(*value))), a_min, a_max);
                     ++applied;
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Config: valor MCM inválido {}.{}='{}'", a_section, a_key, *value);
+                    SKSE::log::warn("Config: invalid MCM value {}.{}='{}'", a_section, a_key, *value);
                 }
             }
         };
@@ -151,7 +151,7 @@ namespace
                     a_target = false;
                     ++applied;
                 } else {
-                    SKSE::log::warn("Config: bool MCM inválido {}.{}='{}'", a_section, a_key, *value);
+                    SKSE::log::warn("Config: invalid MCM bool {}.{}='{}'", a_section, a_key, *value);
                 }
             }
         };
@@ -168,7 +168,7 @@ namespace
                         }
                     }
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Config: valor MCM inválido Food.{}='{}'", a_key, *value);
+                    SKSE::log::warn("Config: invalid MCM value Food.{}='{}'", a_key, *value);
                 }
             }
         };
@@ -185,7 +185,7 @@ namespace
                     }
                     ++applied;
                 } catch (const std::exception&) {
-                    SKSE::log::warn("Config: valor MCM inválido Exercise.{}='{}'", a_key, *value);
+                    SKSE::log::warn("Config: invalid MCM value Exercise.{}='{}'", a_key, *value);
                 }
             }
         };
@@ -200,6 +200,7 @@ namespace
         applyFloat("State", "fDailyTrainingCap", a_config.state.dailyTrainingCap, 0.0f, 10000.0f);
         applyFloat("State", "fFatGainCurve", a_config.state.fatGainCurve, 0.1f, 10.0f);
         applyFloat("State", "fMuscleGainCurve", a_config.state.muscleGainCurve, 0.1f, 10.0f);
+        applyFloat("State", "fFatAbsorptionHours", a_config.state.fatAbsorptionHours, 0.0f, 168.0f);
 
         applyFloat("Food", "fDefaultPoints", a_config.food.defaultPoints, 0.0f, 5000.0f);
         applyFloat("Food", "fFatLossMinHunger", a_config.food.fatLossMinHunger, 0.0f, 5000.0f);
@@ -230,15 +231,23 @@ namespace
         applyBool("Compat", "bObeyRaceMenuOpen", a_config.compat.obeyRaceMenuOpen);
         applyBool("Compat", "bLogMissingMorphs", a_config.compat.logMissingMorphs);
 
+        applyBool("HUD", "bShowHud", a_config.hud.showHud);
+        applyBool("HUD", "bShowFat", a_config.hud.showFat);
+        applyBool("HUD", "bShowMuscle", a_config.hud.showMuscle);
+        applyInt("HUD", "iLabelMode", a_config.hud.labelMode, 0, 1);
+        applyInt("HUD", "iHudX", a_config.hud.x, 0, 1279);
+        applyInt("HUD", "iHudY", a_config.hud.y, 0, 719);
+        applyInt("HUD", "iHudScalePercent", a_config.hud.scalePercent, 25, 200);
+
         if (applied > 0) {
-            SKSE::log::info("Config: {} valores aplicados desde MCM", applied);
+            SKSE::log::info("Config: {} values applied from MCM", applied);
         }
         return applied > 0;
     }
 
     void warnType(const char* a_section, const char* a_key)
     {
-        SKSE::log::warn("Config: tipo inválido en {}.{}; se usa el valor por defecto", a_section, a_key);
+        SKSE::log::warn("Config: invalid type at {}.{}; using default value", a_section, a_key);
     }
 
     template <class T>
@@ -487,9 +496,9 @@ namespace DP
         a_config.body.easing = "easeOut";
         a_config.body.easingPower = 2.5f;
 
-        // Pesos proporcionales al preset "Chubby Belly" (valores max big/small,
-        // normalizados por categoría). Incluye pecho graso realista del preset;
-        // sin sliders cosméticos de pezones/areola ni curvas estilizadas.
+        // Weights proportional to the "Chubby Belly" preset (max big/small
+        // values, normalized per category). Includes the preset's realistic
+        // breast fat; no cosmetic nipple/areola or stylized curve sliders.
         a_config.body.female.fat = {
             { "CalfFBThicc_v2", 0.75f },
             { "ChubbyLegs", 0.75f },
@@ -525,9 +534,9 @@ namespace DP
             { "MuscleAbs", -0.35f },
             { "MuscleMoreAbs_v2", -0.20f }
         };
-        // Pesos proporcionales al preset "TRBC2 - Muscle Mother" con escala
-        // atlética realista (pico ~0.715 = 0.55 x 1.30, un 30% más de músculo).
-        // Sin pecho graso.
+        // Weights proportional to the "TRBC2 - Muscle Mother" preset with a
+        // realistic athletic scale (peak ~0.715 = 0.55 x 1.30, a further 30%
+        // more muscle). No fat-chest sliders.
         a_config.body.female.muscle = {
             { "MuscleButt", 0.72f },
             { "MuscleAbs", 0.43f },
@@ -546,8 +555,8 @@ namespace DP
             { "Arms", 0.14f },
             { "ThighFBThicc_v2", 0.08f }
         };
-        // Pesos proporcionales al preset "HIMBO PAU Bola V5". Se mantienen
-        // TorsoFlatAbs y PecsFlatten moderados para el aspecto tapado/sin definir.
+        // Weights proportional to the "HIMBO PAU Bola V5" preset. TorsoFlatAbs
+        // and PecsFlatten are kept moderate for the covered, undefined look.
         a_config.body.male.fat = {
             { "BellySmooth", 0.65f },
             { "ButtSaggy", 0.65f },
@@ -569,7 +578,7 @@ namespace DP
             { "ButtCenterPush", 0.20f },
             { "TorsoBackShape", 0.13f }
         };
-        // Pesos proporcionales al preset "HIMBO PAU Medium V Shape".
+        // Weights proportional to the "HIMBO PAU Medium V Shape" preset.
         a_config.body.male.muscle = {
             { "ArmsBrachio", 0.65f },
             { "ArmsDelts", 0.65f },
@@ -680,6 +689,7 @@ namespace DP
         a_config.timing = TimingSettings{};
 
         a_config.compat = CompatSettings{};
+        a_config.hud = HudSettings{};
     }
 
     std::filesystem::path Config::Path()
@@ -695,7 +705,7 @@ namespace DP
         const auto path = Path();
         std::ifstream file(path);
         if (!file) {
-            SKSE::log::warn("Config: no se encontró {}; se usan los valores por defecto",
+            SKSE::log::warn("Config: {} not found; using default values",
                 path.string());
             g_baseConfig = loaded;
             applyMCMOverrides(loaded);
@@ -707,7 +717,7 @@ namespace DP
         try {
             file >> root;
         } catch (const std::exception& e) {
-            SKSE::log::error("Config: error parseando {}: {}", path.string(), e.what());
+            SKSE::log::error("Config: error parsing {}: {}", path.string(), e.what());
             g_baseConfig = loaded;
             applyMCMOverrides(loaded);
             g_config = std::move(loaded);
@@ -715,7 +725,7 @@ namespace DP
         }
 
         if (!root.is_object()) {
-            SKSE::log::error("Config: la raíz de {} no es un objeto JSON", path.string());
+            SKSE::log::error("Config: root of {} is not a JSON object", path.string());
             g_baseConfig = loaded;
             applyMCMOverrides(loaded);
             g_config = std::move(loaded);
@@ -737,6 +747,7 @@ namespace DP
             readNumber(state, "state", "dailyTrainingCap", loaded.state.dailyTrainingCap);
             readNumber(state, "state", "fatGainCurve", loaded.state.fatGainCurve);
             readNumber(state, "state", "muscleGainCurve", loaded.state.muscleGainCurve);
+            readNumber(state, "state", "fatAbsorptionHours", loaded.state.fatAbsorptionHours);
         }
 
         clampValue(loaded.state.fatGainPerPoint, 0.0f, 1.0f);
@@ -749,6 +760,7 @@ namespace DP
         clampValue(loaded.state.dailyTrainingCap, 0.0f, 10000.0f);
         clampValue(loaded.state.fatGainCurve, 0.1f, 10.0f);
         clampValue(loaded.state.muscleGainCurve, 0.1f, 10.0f);
+        clampValue(loaded.state.fatAbsorptionHours, 0.0f, 168.0f);
 
         if (root.contains("food") && root.at("food").is_object()) {
             const auto& food = root.at("food");
@@ -759,7 +771,7 @@ namespace DP
                 } else if (provider == "sunhelm" || provider == "SunHelm") {
                     loaded.food.provider = FoodProvider::kSunHelm;
                 } else {
-                    SKSE::log::warn("Config: food.provider desconocido '{}'; se usa sunhelm", provider);
+                    SKSE::log::warn("Config: unknown food.provider '{}'; using sunhelm", provider);
                 }
             }
             readNumber(food, "food", "defaultPoints", loaded.food.defaultPoints);
@@ -839,6 +851,21 @@ namespace DP
             }
         }
 
+        if (root.contains("hud") && root.at("hud").is_object()) {
+            const auto& hud = root.at("hud");
+            readBool(hud, "hud", "enabled", loaded.hud.showHud);
+            readBool(hud, "hud", "showFat", loaded.hud.showFat);
+            readBool(hud, "hud", "showMuscle", loaded.hud.showMuscle);
+            readNumber(hud, "hud", "labelMode", loaded.hud.labelMode);
+            readNumber(hud, "hud", "x", loaded.hud.x);
+            readNumber(hud, "hud", "y", loaded.hud.y);
+            readNumber(hud, "hud", "scalePercent", loaded.hud.scalePercent);
+        }
+        clampValue(loaded.hud.labelMode, 0, 1);
+        clampValue(loaded.hud.x, 0, 1279);
+        clampValue(loaded.hud.y, 0, 719);
+        clampValue(loaded.hud.scalePercent, 25, 200);
+
         if (root.contains("timing") && root.at("timing").is_object()) {
             const auto& timing = root.at("timing");
             readNumber(timing, "timing", "bodyDebounceMs", loaded.timing.bodyDebounceMs);
@@ -859,7 +886,7 @@ namespace DP
             readBool(compat, "compat", "logMissingMorphs", loaded.compat.logMissingMorphs);
         }
 
-        SKSE::log::info("Config: cargado {} (provider={})", path.string(),
+        SKSE::log::info("Config: loaded {} (provider={})", path.string(),
             loaded.food.provider == FoodProvider::kLastSeed ? "lastseed" : "sunhelm");
         SKSE::log::info("Config: body female {}+{} sliders, male {}+{} sliders; face {}+{}",
             loaded.body.female.fat.size(), loaded.body.female.muscle.size(),
@@ -877,7 +904,7 @@ namespace DP
         Config updated = g_baseConfig;
         applyMCMOverrides(updated);
         g_config = std::move(updated);
-        SKSE::log::info("Config: valores MCM recargados");
+        SKSE::log::info("Config: MCM values reloaded");
     }
 
     const Config& Config::Get()

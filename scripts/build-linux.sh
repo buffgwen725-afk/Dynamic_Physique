@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Configura y compila Dynamic_Physique para Windows desde Linux.
-# Requiere haber ejecutado antes la fase 0 de docs/PLAN.md.
+# Configures and builds Dynamic_Physique for Windows from Linux.
+# Requires phase 0 of docs/PLAN.md to have been completed first.
 #
-# Uso:
-#   scripts/build-linux.sh              # configura si hace falta y compila
+# Usage:
+#   scripts/build-linux.sh              # configure if needed and build
 #   scripts/build-linux.sh --reconfigure
 #   scripts/build-linux.sh --clean
 
@@ -23,7 +23,7 @@ for arg in "$@"; do
     case "$arg" in
         --reconfigure) RECONFIGURE=1 ;;
         --clean) CLEAN=1; RECONFIGURE=1 ;;
-        *) echo "Argumento desconocido: $arg" >&2; exit 2 ;;
+        *) echo "Unknown argument: $arg" >&2; exit 2 ;;
     esac
 done
 
@@ -58,16 +58,16 @@ cmake --build "$BUILD_DIR" --parallel
 
 DLL="$BUILD_DIR/Dynamic_Physique.dll"
 if [[ ! -f "$DLL" ]]; then
-    # Algunos generadores colocan el artefacto en un subdirectorio.
+    # Some generators place the artifact in a subdirectory.
     DLL="$(find "$BUILD_DIR" -maxdepth 3 -name 'Dynamic_Physique.dll' -print -quit)"
 fi
 
 if [[ -z "${DLL:-}" || ! -f "$DLL" ]]; then
-    echo "No se encontró Dynamic_Physique.dll" >&2
+    echo "Dynamic_Physique.dll not found" >&2
     exit 1
 fi
 
 echo
-echo "Artefacto: $DLL"
+echo "Artifact: $DLL"
 file "$DLL"
 ls -lh "$DLL"

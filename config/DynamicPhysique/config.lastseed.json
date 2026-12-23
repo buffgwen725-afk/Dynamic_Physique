@@ -10,7 +10,8 @@
     "muscleDecayDelayDays": 2.0,
     "dailyTrainingCap": 30.0,
     "fatGainCurve": 1.0,
-    "muscleGainCurve": 1.0
+    "muscleGainCurve": 1.0,
+    "fatAbsorptionHours": 8.0
   },
   "food": {
     "provider": "lastseed",
@@ -749,6 +750,15 @@
         "weight": 0.08
       }
     ]
+  },
+  "hud": {
+    "enabled": true,
+    "showFat": true,
+    "showMuscle": true,
+    "labelMode": 1,
+    "x": 1220,
+    "y": 45,
+    "scalePercent": 60
   },
   "timing": {
     "bodyDebounceMs": 250,

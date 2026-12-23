@@ -5,9 +5,11 @@
 #include "Exercise.h"
 #include "FaceMorphs.h"
 #include "Food.h"
+#include "McmStats.h"
 #include "RaceMenu.h"
 #include "State.h"
 #include "Tick.h"
+#include "Widgets.h"
 
 #include <RE/C/Calendar.h>
 #include <RE/M/MenuOpenCloseEvent.h>
@@ -81,7 +83,7 @@ namespace
         const auto previous = state.BaselineWeight();
         state.SetBaselineWeight(actorBase->weight);
         if (std::abs(previous - actorBase->weight) > 0.01f) {
-            SKSE::log::info("Events: Weight base actualizado ({:.2f} -> {:.2f})",
+            SKSE::log::info("Events: Baseline Weight updated ({:.2f} -> {:.2f})",
                 previous, actorBase->weight);
         }
     }
@@ -93,6 +95,21 @@ namespace
         }
 
         refreshBaseline();
+    }
+
+    bool isConfigMenu(std::string_view a_menu)
+    {
+        return a_menu == "Mod Configuration Menu" ||
+               a_menu == "Mod Configuration" ||
+               a_menu == "Mod configuration" ||
+               a_menu == "UIHOLD Mod Settings" ||
+               a_menu == "UIHOLD Mod settings" ||
+               a_menu == "Mod Settings" ||
+               a_menu == "Journal Menu" ||
+               a_menu == "CustomMenu" ||
+               a_menu.find("Config") != std::string_view::npos ||
+               a_menu.find("MCM") != std::string_view::npos ||
+               a_menu.find("UIHOLD") != std::string_view::npos;
     }
 
     bool pumpingIronLoaded()
@@ -114,8 +131,8 @@ namespace
         const auto now = std::chrono::steady_clock::now();
         if (g_sleepMenuSeen && g_weightBeforeSleep > 0.0f &&
             now - g_sleepMenuTime < std::chrono::minutes(30)) {
-            // Peso capturado al abrir el menu de dormir: es el valor que
-            // habia antes de que Pumping Iron lo cambiara.
+            // Weight captured when the sleep menu opened: this is the value
+            // before Pumping Iron changed it.
             target = g_weightBeforeSleep;
         }
 
@@ -147,7 +164,7 @@ namespace
         resetSleepCapture();
 
         SKSE::log::info(
-            "Events: Pumping Iron cambió Weight {:.2f} -> {:.2f}; restaurado a {:.2f}",
+            "Events: Pumping Iron changed Weight {:.2f} -> {:.2f}; restored to {:.2f}",
             previous, target, target);
     }
 
@@ -177,11 +194,12 @@ namespace
             const auto excess = DP::Food::ExcessPointsFor(points);
             state.AddFood(points, excess, gameHours(), DP::Food::IsHungryOrWorse());
             DP::Tick::MarkBodyDirty();
+            DP::Widgets::Refresh();
 
             const char* editorID = form->GetFormEditorID();
             SKSE::log::debug(
-                "Events: comida '{}' +{:.1f} puntos (+{:.1f} exceso) (fat={:.3f}, muscle={:.3f})",
-                editorID && *editorID ? editorID : "<sin EditorID>",
+                "Events: food '{}' +{:.1f} points (+{:.1f} excess) (fat={:.3f}, muscle={:.3f})",
+                editorID && *editorID ? editorID : "<no EditorID>",
                 points, excess, state.Fat(), state.Muscle());
 
             return RE::BSEventNotifyControl::kContinue;
@@ -208,8 +226,9 @@ namespace
             auto& state = DP::State::Get();
             state.AddTraining(points, gameHours(), DP::Food::IsHungryOrWorse());
             DP::Tick::MarkBodyDirty();
+            DP::Widgets::Refresh();
 
-            SKSE::log::debug("Events: entrenamiento +{:.2f} puntos (fat={:.3f}, muscle={:.3f})",
+            SKSE::log::debug("Events: training +{:.2f} points (fat={:.3f}, muscle={:.3f})",
                 points, state.Fat(), state.Muscle());
 
             return RE::BSEventNotifyControl::kContinue;
@@ -224,11 +243,12 @@ namespace
             RE::BSTEventSource<RE::TESSleepStopEvent>*) override
         {
             (void)a_event;
-            DP::State::Get().ApplyDecay(gameHours(), DP::Food::IsHungryOrWorse());
+            DP::State::Get().ApplySleep(gameHours(), DP::Food::IsHungryOrWorse());
             restoreWeightIfNeeded();
             DP::BodyMorphs::ResetCache();
             DP::Tick::MarkBodyDirty();
             DP::Tick::MarkFaceDirty();
+            DP::Widgets::Refresh();
             return RE::BSEventNotifyControl::kContinue;
         }
     };
@@ -245,6 +265,7 @@ namespace
             DP::BodyMorphs::ResetCache();
             DP::Tick::MarkBodyDirty();
             DP::Tick::MarkFaceDirty();
+            DP::Widgets::Refresh();
             return RE::BSEventNotifyControl::kContinue;
         }
     };
@@ -257,8 +278,8 @@ namespace
             RE::BSTEventSource<SKSE::ModCallbackEvent>*) override
         {
             if (a_event && a_event->eventName == "Obody_ApplyMorph") {
-                // OBody acaba de reaplicar su preset; reescribimos nuestras claves
-                // por si su limpieza afectó a la caché.
+                // OBody just reapplied its preset; rewrite our keys in case
+                // its cleanup affected the cache.
                 DP::BodyMorphs::ResetCache();
                 DP::Tick::MarkBodyDirty();
             }
@@ -279,6 +300,10 @@ namespace
             DP::BodyMorphs::ResetCache();
             DP::FaceMorphs::ResetCache();
             DP::Tick::OnLoadGame();
+            DP::Widgets::Register();
+            DP::Widgets::OnLoadGame();
+            DP::McmStats::ResetCache();
+            DP::McmStats::RequestUpdate(false);
             return RE::BSEventNotifyControl::kContinue;
         }
     };
@@ -294,6 +319,15 @@ namespace
                 return RE::BSEventNotifyControl::kContinue;
             }
 
+            const std::string_view menuName{ a_event->menuName.c_str() };
+            if (menuName != "HUD Menu") {
+                DP::Widgets::Refresh();
+            }
+
+            if (a_event->opening && isConfigMenu(menuName)) {
+                DP::McmStats::RequestUpdate(true);
+            }
+
             if (a_event->opening && a_event->menuName == "Sleep/Wait Menu") {
                 auto* player = RE::PlayerCharacter::GetSingleton();
                 auto* actorBase = player ? player->GetActorBase() : nullptr;
@@ -307,9 +341,9 @@ namespace
             if (a_event->menuName == "RaceSex Menu") {
                 DP::Tick::SetRaceMenuOpen(a_event->opening);
                 if (!a_event->opening) {
-                    // Si el jugador cambio el Weight en RaceMenu, ese es el
-                    // baseline legitimo; el guard de Pumping Iron no debe
-                    // revertirlo en el siguiente sueno.
+                    // If the player changed Weight in RaceMenu, that is the
+                    // legitimate baseline; the Pumping Iron guard must not
+                    // revert it on the next sleep.
                     refreshBaseline();
                     DP::BodyMorphs::ResetCache();
                     DP::Tick::MarkBodyDirty();
@@ -318,23 +352,13 @@ namespace
             }
 
             if (!a_event->opening) {
-                const std::string_view menu{ a_event->menuName.c_str() };
-                const bool configMenu =
-                    menu == "Mod Configuration Menu" ||
-                    menu == "Mod Configuration" ||
-                    menu == "Mod configuration" ||
-                    menu == "UIHOLD Mod Settings" ||
-                    menu == "UIHOLD Mod settings" ||
-                    menu == "Mod Settings" ||
-                    menu == "Journal Menu" ||
-                    menu.find("Config") != std::string_view::npos ||
-                    menu.find("MCM") != std::string_view::npos ||
-                    menu.find("UIHOLD") != std::string_view::npos;
-
-                if (configMenu) {
+                if (isConfigMenu(menuName)) {
                     DP::Config::ReloadMCM();
                     DP::Tick::MarkBodyDirty();
                     DP::Tick::MarkFaceDirty();
+                    DP::Widgets::OnConfigChanged();
+                    DP::McmStats::ResetCache();
+                    DP::McmStats::RequestUpdate(false);
                 }
             }
 
@@ -371,7 +395,7 @@ namespace DP::Events
 
         auto* holder = RE::ScriptEventSourceHolder::GetSingleton();
         if (!holder) {
-            SKSE::log::warn("Events: ScriptEventSourceHolder no disponible");
+            SKSE::log::warn("Events: ScriptEventSourceHolder unavailable");
             return false;
         }
 
@@ -388,7 +412,7 @@ namespace DP::Events
                 skillSource->AddEventSink(&g_skillSink);
                 g_skillRegistered = true;
             } else {
-                SKSE::log::warn("Events: SkillIncrease event source no disponible (se reintentará)");
+                SKSE::log::warn("Events: SkillIncrease event source unavailable (will retry)");
             }
         }
 
@@ -409,7 +433,7 @@ namespace DP::Events
         ensureBaseline();
         g_registered = g_holderRegistered && g_skillRegistered && g_menuRegistered && g_modEventRegistered;
         if (g_registered) {
-            SKSE::log::info("Events: sinks registrados");
+            SKSE::log::info("Events: sinks registered");
         }
         return g_registered;
     }
