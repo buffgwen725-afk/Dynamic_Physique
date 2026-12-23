@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-23
+
+First public release of Dynamic Physique.
 
 - Fixed UIHOLD MCM pages and display formatting: renamed the **Face** and
   **HUD** pages to **Face Morphs** and **HUD Widgets** (UIHOLD 0.1.184 showed
@@ -87,10 +89,6 @@
   0.27 → 0.33 → 0.43, `MuscleArms` 0.23 → 0.28 → 0.36, `MuscleButt`
   0.45 → 0.55 → 0.72) while keeping the preset ratios and avoiding the
   glamazon look.
-
-## 1.0.0 — 2026-12-20
-
-First public release of Dynamic Physique.
 
 ### Included
 
