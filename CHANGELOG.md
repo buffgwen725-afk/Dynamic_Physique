@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.7 — 2026-12-24
+
+- Added skill-XP based muscle training and made it the default method. A hook on
+  `PlayerCharacter::UseSkill` converts each skill XP gain into the equivalent
+  fraction of a skill level-up and awards training points continuously, so
+  training continues even after a skill reaches level 100.
+- Added the **Train muscle from skill XP** toggle on Progression
+  (`Exercise.bSkillXpTraining` / MCM `bSkillXpTraining:Exercise`, default on).
+  Turning it off restores the previous behaviour where training is granted only
+  on skill increases.
+- Existing exercise weights apply to both modes; the per-skill training cap and
+  daily training cap remain unchanged.
+
 ## 1.1.6 — 2026-12-24
 
 - Changed the default `food.defaultPoints` for unrecognised or unlisted foods

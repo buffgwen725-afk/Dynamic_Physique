@@ -169,6 +169,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "useSkillXpTraining": {
+          "type": "boolean",
+          "default": true
+        },
         "skills": {
           "type": "object",
           "additionalProperties": {

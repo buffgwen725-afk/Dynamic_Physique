@@ -5,6 +5,7 @@
 #include "NpcMorphs.h"
 #include "RaceMenu.h"
 #include "Serialization.h"
+#include "SkillTraining.h"
 #include "Tick.h"
 #include "Widgets.h"
 
@@ -69,10 +70,11 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     SKSE::log::init();
 
-    SKSE::log::info("DynamicPhysique: loading plugin v1.1.6");
+    SKSE::log::info("DynamicPhysique: loading plugin v1.1.7");
 
     DP::Config::Load();
     DP::Tick::Install();
+    DP::SkillTraining::Install();
     DP::Serialization::Register();
     if (auto* papyrus = SKSE::GetPapyrusInterface()) {
         if (!papyrus->Register(DP::NpcMorphs::RegisterPapyrus)) {

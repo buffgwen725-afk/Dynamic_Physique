@@ -12,7 +12,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 - **Eating beyond hunger adds fat.** Food eaten to satisfy your current hunger keeps you fed; food eaten past that point becomes excess and gradually increases your fat over the next game hours. You can adjust how long that takes on the Progression page (8 hours by default).
 - **Bigger meals have more impact.** With Last Seed, Dynamic Physique follows Last Seed's own hunger restore amounts (minor 10, major 30, superior 50, massive 70). With SunHelm, light, medium, heavy and soup foods give 40, 75, 125 and 75 points. Unrecognised food gives 10 points by default (adjustable as `Default food points`).
 - **Fat loss needs hunger.** Daily fat loss and the extra burn from training only happen when you are hungry or worse. With Last Seed that starts at the Hungry stage (40); with SunHelm it starts at hunger 140. While well fed or satisfied, your fat will not drop.
-- **Training builds muscle while you sleep.** Raising One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery builds up training stimulus, and food adds a little protein. The actual muscle is applied when you sleep, so the Stats page shows how much is waiting for rest. Training also burns a little fat immediately if you are hungry.
+- **Training builds muscle while you sleep.** Using One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery builds up training stimulus from skill XP by default (and still works at skill level 100). You can switch to granting training only on skill increases from Progression. Food adds a little protein. The actual muscle is applied when you sleep, so the Stats page shows how much is waiting for rest. Training also burns a little fat immediately if you are hungry.
 - **Muscle fades if you stop using it.** After a couple of days without training, muscle slowly starts to decrease.
 - **Your face changes with fat.** Higher fat adds fullness to the cheeks, cheekbones, jaw, chin and lips through vanilla and RaceMenu/ECE/EFM face morphs. Muscle never changes the face. NPCs keep their own faces untouched.
 - **Your body matches real slider sets.** Fat uses the `Chubby*` sliders plus waist, belly, hip, leg, arm, back and chest support, and softens abdominal definition for a covered look. Muscle builds arms, shoulders, traps, back, abs, glutes, thighs and calves. Female fat includes realistic breast changes, while female muscle uses `MusclePecs` for definition without adding fat to the chest.
@@ -41,7 +41,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.6.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+1. Download `DynamicPhysique-1.1.7.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
 3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
@@ -52,7 +52,7 @@ If you prefer to install manually, copy the contents of the ZIP into `Data/` (ke
 
 Open the menu from **UIHOLD → Mod configuration → Dynamic Physique**, or from **SkyUI → Mod Configuration → Dynamic Physique** when using SkyUI with MCM Helper. The menu has seven pages:
 
-- **Progression** — NPC roll enable/disable and **Reroll all NPCs** controls, plus fat gain and absorption speed, muscle gain from training and food, training burn, daily training limit, skill weights, body morph scaling and decay.
+- **Progression** — NPC roll enable/disable and **Reroll all NPCs** controls, plus fat gain and absorption speed, muscle gain from training and food, training burn, daily training limit, the **Train muscle from skill XP** toggle, skill weights, body morph scaling and decay.
 - **Stats** — your current progress: fat and muscle stages, fat digesting, muscle waiting for sleep, training points today, hunger, Weight and survival provider. The values refresh when you open the menu.
 - **Food** — default food points, separate Last Seed and SunHelm minimum hunger thresholds for fat loss, and the SunHelm tier point sliders. The active survival mod is detected automatically; with Last Seed the restore amounts come directly from Last Seed.
 - **Face Morphs** — how strongly fat changes your face, how often updates are applied, and how large a change is needed before updating.

@@ -234,6 +234,9 @@ namespace
                 a_event->player != RE::PlayerCharacter::GetSingleton()) {
                 return RE::BSEventNotifyControl::kContinue;
             }
+            if (DP::Config::Get().exercise.useSkillXpTraining) {
+                return RE::BSEventNotifyControl::kContinue;
+            }
 
             const auto points = DP::Exercise::PointsFor(a_event->actorValue);
             if (points <= 0.0f) {

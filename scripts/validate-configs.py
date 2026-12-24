@@ -88,6 +88,14 @@ def validate() -> None:
         settings.get("Food", {}).get("fDefaultPoints") == "10.0",
         "settings.ini: fDefaultPoints must be 10.0",
     )
+    need(
+        plugin.get("exercise", {}).get("useSkillXpTraining") is True,
+        "plugin: exercise.useSkillXpTraining must default to true",
+    )
+    need(
+        settings.get("Exercise", {}).get("bSkillXpTraining") == "1",
+        "settings.ini: bSkillXpTraining must be 1",
+    )
     profiles = food.get("profiles", {})
     need(set(profiles) == set(EXPECTED_PROFILES), "plugin: profiles must contain lastseed and sunhelm")
 
@@ -116,6 +124,12 @@ def validate() -> None:
     need([page["pageDisplayName"] for page in mcm["pages"]] == PAGES, "mcm: page list mismatch")
 
     nodes = list(walk_nodes(mcm))
+    xp_toggle = next((n for n in nodes if n.get("id") == "bSkillXpTraining:Exercise"), None)
+    need(xp_toggle is not None, "mcm: missing bSkillXpTraining:Exercise")
+    need(
+        xp_toggle["valueOptions"]["defaultValue"] is True,
+        "mcm: bSkillXpTraining default must be true",
+    )
     default_food_node = next((n for n in nodes if n.get("id") == "fDefaultPoints:Food"), None)
     need(default_food_node is not None, "mcm: missing fDefaultPoints:Food")
     need(

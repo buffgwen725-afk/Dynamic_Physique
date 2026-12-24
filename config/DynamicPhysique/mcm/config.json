@@ -162,10 +162,20 @@
           "text": "Exercise weights"
         },
         {
+          "id": "bSkillXpTraining:Exercise",
+          "type": "toggle",
+          "text": "Train muscle from skill XP",
+          "help": "On: every skill XP gain adds training points continuously, including at skill level 100. Off: training points are only granted when a skill increases.",
+          "valueOptions": {
+            "sourceType": "ModSettingBool",
+            "defaultValue": true
+          }
+        },
+        {
           "id": "fOneHanded:Exercise",
           "type": "slider",
           "text": "One-handed",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -179,7 +189,7 @@
           "id": "fTwoHanded:Exercise",
           "type": "slider",
           "text": "Two-handed",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -193,7 +203,7 @@
           "id": "fBlock:Exercise",
           "type": "slider",
           "text": "Block",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -207,7 +217,7 @@
           "id": "fHeavyArmor:Exercise",
           "type": "slider",
           "text": "Heavy armor",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -221,7 +231,7 @@
           "id": "fLightArmor:Exercise",
           "type": "slider",
           "text": "Light armor",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -235,7 +245,7 @@
           "id": "fSmithing:Exercise",
           "type": "slider",
           "text": "Smithing",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
@@ -249,7 +259,7 @@
           "id": "fArchery:Exercise",
           "type": "slider",
           "text": "Archery",
-          "help": "Training points per skill increase.",
+          "help": "Training points per skill increase (skill-up mode), or equivalent per level of skill XP (XP mode).",
           "valueOptions": {
             "min": 0.0,
             "max": 5.0,
