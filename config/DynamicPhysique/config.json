@@ -15,7 +15,7 @@
   },
   "food": {
     "provider": "auto",
-    "defaultPoints": 0.0,
+    "defaultPoints": 10.0,
     "ignoreKeywords": [
       "_SH_DrinkKeyword",
       "_SH_AlcoholDrinkKeyword",

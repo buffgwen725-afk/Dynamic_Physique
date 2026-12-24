@@ -65,7 +65,7 @@ namespace DP
     {
         FoodProvider                            provider{ FoodProvider::kLastSeed };
         bool                                    autoProvider{ true };
-        float                                   defaultPoints{ 0.0f };
+        float                                   defaultPoints{ 10.0f };
         float                                   fatLossMinHunger{ 40.0f };
         std::vector<FoodTier>                   tiers;
         std::vector<std::string>                ignoreKeywords;

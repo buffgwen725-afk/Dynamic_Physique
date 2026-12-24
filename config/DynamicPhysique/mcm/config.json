@@ -476,7 +476,7 @@
             "min": 0.0,
             "max": 500.0,
             "step": 1.0,
-            "defaultValue": 0.0,
+            "defaultValue": 10.0,
             "sourceType": "ModSettingFloat",
             "formatString": "{0}"
           }

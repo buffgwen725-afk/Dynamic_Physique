@@ -519,7 +519,7 @@ namespace DP
 
         a_config.food.provider = FoodProvider::kLastSeed;
         a_config.food.autoProvider = true;
-        a_config.food.defaultPoints = 0.0f;
+        a_config.food.defaultPoints = 10.0f;
         a_config.food.lastSeedProfile.fatLossMinHunger = 40.0f;
         a_config.food.lastSeedProfile.tiers = {
             { "minor", 10.0f, "_Seed_RestoreHungerMinorAmount", {}, { "_Seed_Food_RestoreHungerMinor" } },

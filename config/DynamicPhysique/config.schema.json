@@ -85,7 +85,8 @@
         "defaultPoints": {
           "type": "number",
           "minimum": 0,
-          "maximum": 5000
+          "maximum": 5000,
+          "default": 10
         },
         "tiers": {
           "type": "array",

@@ -83,6 +83,11 @@ def validate() -> None:
     need(plugin.get("schemaVersion") == 1, "plugin: schemaVersion must be 1")
     food = plugin["food"]
     need(food.get("provider") == "auto", "plugin: food.provider must be auto")
+    need(food.get("defaultPoints") == 10.0, "plugin: food.defaultPoints must be 10.0")
+    need(
+        settings.get("Food", {}).get("fDefaultPoints") == "10.0",
+        "settings.ini: fDefaultPoints must be 10.0",
+    )
     profiles = food.get("profiles", {})
     need(set(profiles) == set(EXPECTED_PROFILES), "plugin: profiles must contain lastseed and sunhelm")
 
@@ -111,6 +116,12 @@ def validate() -> None:
     need([page["pageDisplayName"] for page in mcm["pages"]] == PAGES, "mcm: page list mismatch")
 
     nodes = list(walk_nodes(mcm))
+    default_food_node = next((n for n in nodes if n.get("id") == "fDefaultPoints:Food"), None)
+    need(default_food_node is not None, "mcm: missing fDefaultPoints:Food")
+    need(
+        default_food_node["valueOptions"]["defaultValue"] == 10.0,
+        "mcm: fDefaultPoints default must be 10.0",
+    )
     provider_node = next((node for node in nodes if node.get("id") == "sStatsProvider:Stats"), None)
     need(provider_node is not None, "mcm: missing sStatsProvider:Stats")
     need(

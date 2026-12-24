@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.6 — 2026-12-24
+
+- Changed the default `food.defaultPoints` for unrecognised or unlisted foods
+  from `0` to `10` points (the minor Last Seed food tier). Unrecognised foods
+  now still contribute something to protein/pending muscle and, when eaten
+  beyond hunger, to pending fat. The value remains adjustable on the Food page.
+- Updated the default settings, MCM default and config validation accordingly.
+
 ## 1.1.5 — 2026-12-24
 
 - Fixed Last Seed food tier matching when the runtime formlist is partially

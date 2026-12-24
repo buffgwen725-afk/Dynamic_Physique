@@ -10,7 +10,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 - **Fat and muscle are tracked separately.** Both are scores from 0 to 1, applied as additive body morphs, so you can build muscle while carrying extra fat or lose one without losing the other.
 - **Eating beyond hunger adds fat.** Food eaten to satisfy your current hunger keeps you fed; food eaten past that point becomes excess and gradually increases your fat over the next game hours. You can adjust how long that takes on the Progression page (8 hours by default).
-- **Bigger meals have more impact.** With Last Seed, Dynamic Physique follows Last Seed's own hunger restore amounts (minor 10, major 30, superior 50, massive 70). With SunHelm, light, medium, heavy and soup foods give 40, 75, 125 and 75 points. Unrecognised food gives no points by default.
+- **Bigger meals have more impact.** With Last Seed, Dynamic Physique follows Last Seed's own hunger restore amounts (minor 10, major 30, superior 50, massive 70). With SunHelm, light, medium, heavy and soup foods give 40, 75, 125 and 75 points. Unrecognised food gives 10 points by default (adjustable as `Default food points`).
 - **Fat loss needs hunger.** Daily fat loss and the extra burn from training only happen when you are hungry or worse. With Last Seed that starts at the Hungry stage (40); with SunHelm it starts at hunger 140. While well fed or satisfied, your fat will not drop.
 - **Training builds muscle while you sleep.** Raising One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery builds up training stimulus, and food adds a little protein. The actual muscle is applied when you sleep, so the Stats page shows how much is waiting for rest. Training also burns a little fat immediately if you are hungry.
 - **Muscle fades if you stop using it.** After a couple of days without training, muscle slowly starts to decrease.
@@ -41,7 +41,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.5.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+1. Download `DynamicPhysique-1.1.6.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
 3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
@@ -88,7 +88,7 @@ RaceMenu registers Dynamic Physique's console commands under its `skee` command:
 - **Checking missing dependencies:** open the **Compatibility** page in the MCM. It shows whether the DLL, RaceMenu BodyMorph/FaceMorph, Last Seed/SunHelm hunger, MCM UI, Magelight UI, OBody NG and Pumping Iron are detected; the start page shows an overall OK or WARNING summary. If the DLL is not loaded, the defaults show a warning until the SKSE log reports it loaded.
 - **The HUD widgets are missing:** make sure Magelight UI is installed, `Enable HUD widgets` is on in HUD Widgets, `Data/Magelight/DynamicPhysique/views/hud/index.html` is present, and restart the game after installing.
 - **Stats look out of date:** close and reopen the MCM; the page refreshes when opened.
-- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `skee dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded). Each eaten food is logged with its points, excess above current hunger and resulting pending fat.
+- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives 10 points by default, adjustable with `Default food points`. Run `skee dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded). Each eaten food is logged with its points, excess above current hunger and resulting pending fat.
 - **Fat does not go down:** fat loss only happens at or above the minimum hunger for fat loss (Last Seed: 40 = Hungry; SunHelm: 140 by default).
 - **Face changes are too strong or too subtle:** adjust `Maximum face delta` on Face Morphs.
 - **The body does not change:** check that your body was built with BodySlide morphs and that RaceMenu body morphs are enabled.
