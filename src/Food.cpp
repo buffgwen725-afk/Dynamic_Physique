@@ -1,6 +1,7 @@
 #include "Food.h"
 
 #include "Config.h"
+#include "PluginUtils.h"
 
 #include <RE/A/AlchemyItem.h>
 #include <RE/B/BGSKeyword.h>
@@ -23,7 +24,7 @@ namespace
     std::unordered_set<std::string> g_missingKeywords;
     std::unordered_set<std::string> g_missingFormLists;
 
-    bool g_sunHelmChecked{ false };
+    bool g_sunHelmWarned{ false };
     bool g_sunHelmLoaded{ false };
     bool g_sunHelmLookupDone{ false };
     RE::TESGlobal* g_sunHelmHungerGlobal{ nullptr };
@@ -32,7 +33,7 @@ namespace
 
     struct LastSeedState
     {
-        bool           loadedChecked{ false };
+        bool           warned{ false };
         bool           loaded{ false };
         bool           resolved{ false };
         RE::TESGlobal* running{ nullptr };
@@ -53,11 +54,12 @@ namespace
 
     bool sunHelmLoaded()
     {
-        if (!g_sunHelmChecked) {
-            g_sunHelmChecked = true;
-            auto* data = RE::TESDataHandler::GetSingleton();
-            g_sunHelmLoaded = data && data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
-            if (!g_sunHelmLoaded) {
+        if (!g_sunHelmLoaded) {
+            g_sunHelmLoaded = DP::IsPluginLoaded("SunHelmSurvival.esp");
+            if (g_sunHelmLoaded) {
+                SKSE::log::info("Food: SunHelmSurvival.esp detected; SunHelm tiers enabled");
+            } else if (!g_sunHelmWarned) {
+                g_sunHelmWarned = true;
                 SKSE::log::warn(
                     "Food: SunHelmSurvival.esp not detected; _SH_* tiers will not resolve. "
                     "Use defaultPoints or custom tiers if you do not use SunHelm.");
@@ -68,11 +70,12 @@ namespace
 
     bool lastSeedLoaded()
     {
-        if (!g_lastSeed.loadedChecked) {
-            g_lastSeed.loadedChecked = true;
-            auto* data = RE::TESDataHandler::GetSingleton();
-            g_lastSeed.loaded = data && data->LookupLoadedModByName("LastSeed.esp") != nullptr;
-            if (!g_lastSeed.loaded) {
+        if (!g_lastSeed.loaded) {
+            g_lastSeed.loaded = DP::IsPluginLoaded("LastSeed.esp");
+            if (g_lastSeed.loaded) {
+                SKSE::log::info("Food: LastSeed.esp detected; Last Seed tiers enabled");
+            } else if (!g_lastSeed.warned) {
+                g_lastSeed.warned = true;
                 SKSE::log::warn(
                     "Food: LastSeed.esp not detected; Last Seed tiers will not resolve. "
                     "Install and enable Last Seed or SunHelm; the provider is detected in game.");
@@ -295,6 +298,9 @@ namespace
         if (!RE::TESDataHandler::GetSingleton()) {
             return;
         }
+        if (!sunHelmLoaded()) {
+            return;
+        }
         g_sunHelmLookupDone = true;
 
         g_sunHelmHungerGlobal = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_SHCurrentHungerLevel");
@@ -317,10 +323,10 @@ namespace
         if (!RE::TESDataHandler::GetSingleton()) {
             return;
         }
-        g_lastSeed.resolved = true;
         if (!lastSeedLoaded()) {
             return;
         }
+        g_lastSeed.resolved = true;
 
         g_lastSeed.running = RE::TESForm::LookupByEditorID<RE::TESGlobal>("LastSeedRunning");
         g_lastSeed.hunger = RE::TESForm::LookupByEditorID<RE::TESGlobal>("_Seed_AttributeHunger");
@@ -520,8 +526,7 @@ namespace DP::Food
 
     bool IsLastSeedLoaded()
     {
-        auto* data = RE::TESDataHandler::GetSingleton();
-        return data && data->LookupLoadedModByName("LastSeed.esp") != nullptr;
+        return DP::IsPluginLoaded("LastSeed.esp");
     }
 
     bool IsLastSeedActive()
@@ -535,8 +540,7 @@ namespace DP::Food
 
     bool IsSunHelmLoaded()
     {
-        auto* data = RE::TESDataHandler::GetSingleton();
-        return data && data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
+        return DP::IsPluginLoaded("SunHelmSurvival.esp");
     }
 
     bool IsSunHelmActive()

@@ -7,6 +7,7 @@
 #include "Food.h"
 #include "McmStats.h"
 #include "NpcMorphs.h"
+#include "PluginUtils.h"
 #include "RaceMenu.h"
 #include "State.h"
 #include "Tick.h"
@@ -122,8 +123,7 @@ namespace
         if (plugin.empty()) {
             return false;
         }
-        auto* data = RE::TESDataHandler::GetSingleton();
-        return data && data->LookupLoadedModByName(plugin) != nullptr;
+        return DP::IsPluginLoaded(plugin);
     }
 
     void restoreWeightIfNeeded()
@@ -331,6 +331,7 @@ namespace
             }
 
             if (a_event->opening && isConfigMenu(menuName)) {
+                DP::Config::ResolveProvider();
                 DP::McmStats::RequestUpdate(true);
             }
 

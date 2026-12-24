@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.3 — 2026-12-24
+
+- Fixed dependency status detection for ESL-flagged (light) plugins. The game
+  stores light plugins in a separate loaded-mod list, so plugins such as
+  `SkyUI_SE.esp`, `OBody.esp` and ESL builds of `LastSeed.esp` could be
+  reported as missing even when they were loaded. Plugin checks now search both
+  regular and light plugin lists for the MCM dependency status rows, food
+  provider selection, Pumping Iron handling and food tier resolution.
+- Made survival provider and food detection recover if the initial startup
+  check runs before the plugin list is ready. Failed plugin/form lookups are
+  no longer cached permanently, provider detection is retried on game load and
+  when opening the MCM, and repeated identical provider log messages are
+  suppressed.
+- Corrected the documented console command syntax. RaceMenu runs registered
+  plugin commands through its `skee` console command, so use
+  `skee dfm_reload`, `skee dfm_status`, `skee dfm_apply`, etc., or run
+  `skee help` to list them. Earlier docs incorrectly showed bare command names.
+
 ## 1.1.2 — 2026-12-23
 
 - Added **dependency status alerts** to the MCM. The start page now shows an

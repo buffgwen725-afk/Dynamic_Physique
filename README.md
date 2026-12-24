@@ -41,7 +41,7 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.2.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+1. Download `DynamicPhysique-1.1.3.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
 3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
@@ -60,7 +60,9 @@ Open the menu from **UIHOLD → Mod configuration → Dynamic Physique**, or fro
 - **Timing** — performance settings for body updates and the mod's update interval.
 - **Compatibility** — dependency status alerts (DLL, RaceMenu/BodyMorph and FaceMorph, Last Seed/SunHelm, food provider, MCM UI, Magelight UI, OBody NG and Pumping Iron), plus undo Pumping Iron's Weight change after sleeping, pause morph updates while RaceMenu is open, and enable extra logging for missing face morphs. An overall dependency summary also appears on the start page.
 
-Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defaults. If a change does not seem to apply right away, close the menu and wait a moment, or run `dfm_reload` in the console. Deleting that file resets everything to the defaults.
+Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defaults. If a change does not seem to apply right away, close the menu and wait a moment, or run `skee dfm_reload` in the console. Deleting that file resets everything to the defaults.
+
+RaceMenu registers Dynamic Physique's console commands under its `skee` command: use `skee dfm_status`, `skee dfm_reload`, `skee dfm_apply`, and so on. Run `skee help` in the console to see every registered command and its description.
 
 ## Tips for playing
 
@@ -77,8 +79,8 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 
 - Fat, muscle, pending progress, face changes and the fixed NPC roll table are saved with your character and restored when you load. NPC rolls stay the same for the rest of that playthrough.
 - Changing your preset in OBody keeps Dynamic Physique's layer on top.
-- If you change `Weight` in RaceMenu, it becomes your new baseline. If you change it in the console, run `dfm_captureweight` so the mod remembers the value.
-- Before uninstalling, open the console, run `dfm_clear` and save the game. Then remove the mod. `dfm_clear` clears the player and loaded NPCs. Removing the DLL without clearing first may leave body or face morphs behind in that save.
+- If you change `Weight` in RaceMenu, it becomes your new baseline. If you change it in the console, run `skee dfm_captureweight` so the mod remembers the value.
+- Before uninstalling, open the console, run `skee dfm_clear` and save the game. Then remove the mod. `skee dfm_clear` clears the player and loaded NPCs. Removing the DLL without clearing first may leave body or face morphs behind in that save.
 
 ## Troubleshooting
 
@@ -86,7 +88,7 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 - **Checking missing dependencies:** open the **Compatibility** page in the MCM. It shows whether the DLL, RaceMenu BodyMorph/FaceMorph, Last Seed/SunHelm hunger, MCM UI, Magelight UI, OBody NG and Pumping Iron are detected; the start page shows an overall OK or WARNING summary. If the DLL is not loaded, the defaults show a warning until the SKSE log reports it loaded.
 - **The HUD widgets are missing:** make sure Magelight UI is installed, `Enable HUD widgets` is on in HUD Widgets, `Data/Magelight/DynamicPhysique/views/hud/index.html` is present, and restart the game after installing.
 - **Stats look out of date:** close and reopen the MCM; the page refreshes when opened.
-- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded).
+- **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives no points unless you raise `Default food points`. Run `skee dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded).
 - **Fat does not go down:** fat loss only happens at or above the minimum hunger for fat loss (Last Seed: 40 = Hungry; SunHelm: 140 by default).
 - **Face changes are too strong or too subtle:** adjust `Maximum face delta` on Face Morphs.
 - **The body does not change:** check that your body was built with BodySlide morphs and that RaceMenu body morphs are enabled.
@@ -97,6 +99,7 @@ Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defau
 - Supports female 3BA/CBBE and male HIMBO body morphs by default. Other body variants can be edited in the JSON if needed.
 - Face changes use face morph sliders from vanilla, RaceMenu, ECE and EFM. Sculpt edits and custom geometry are not changed.
 - Last Seed 5.3 and Last Seed 2026 1.4.x (regular and ESL) use the same hunger, food restore values and food lists, which Dynamic Physique reads directly.
+- Dependency status checks and food provider detection include ESL-flagged (light) plugins, so `SkyUI_SE.esp`, `OBody.esp`, ESL Last Seed builds and other light plugins are detected correctly.
 - SunHelm is supported as an alternative. The provider is detected in game from the loaded `LastSeed.esp` or `SunHelmSurvival.esp` plugin. Without an active survival provider, food does not add fat unless configured, and fat loss is always allowed.
 - Skyrim VR requires SKSEVR and VR Address Library. `DynamicPhysique.esp` is ESL-flagged; vanilla Skyrim VR ignores the ESL flag and loads it as a regular plugin, taking one normal plugin slot. Skyrim VR ESL Support makes it load as a light plugin.
 - Extended face morphs use RaceMenu's `FaceMorph` interface when it is available; with RaceMenu versions that do not provide it, extended morphs are skipped and vanilla face morphs and body morphs still work.

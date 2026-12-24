@@ -1,6 +1,6 @@
 set_xmakever('3.0.1')
 set_project('Dynamic_Physique')
-set_version(os.getenv('CLIBDT_PROJECT_VERSION') or '1.1.2')
+set_version(os.getenv('CLIBDT_PROJECT_VERSION') or '1.1.3')
 set_languages('c++23')
 add_rules('mode.debug', 'mode.release', 'mode.releasedbg')
 set_policy('package.requires_lock', true)

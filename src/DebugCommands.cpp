@@ -104,7 +104,7 @@ namespace
     {
         float value = 0.0f;
         if (!parseScore(a_argument, value)) {
-            print("DFM: usage: dfm_setfat <0.0-1.0>");
+            print("DFM: usage: skee dfm_setfat <0.0-1.0>");
             return false;
         }
 
@@ -121,7 +121,7 @@ namespace
     {
         float value = 0.0f;
         if (!parseScore(a_argument, value)) {
-            print("DFM: usage: dfm_setmuscle <0.0-1.0>");
+            print("DFM: usage: skee dfm_setmuscle <0.0-1.0>");
             return false;
         }
 
@@ -307,6 +307,6 @@ namespace DP::DebugCommands
         commands->RegisterCommand("dfm_npc", "Dynamic Physique: show selected NPC roll", &npcInfo);
 
         g_registered = true;
-        SKSE::log::info("DebugCommands: dfm_* commands registered");
+        SKSE::log::info("DebugCommands: dfm_* commands registered (use 'skee help' in console)");
     }
 }

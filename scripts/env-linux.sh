@@ -5,7 +5,7 @@
 set -a
 
 export CLIBDT_PROJECT_NAME="${CLIBDT_PROJECT_NAME:-Dynamic_Physique}"
-export CLIBDT_PROJECT_VERSION="${CLIBDT_PROJECT_VERSION:-1.1.2}"
+export CLIBDT_PROJECT_VERSION="${CLIBDT_PROJECT_VERSION:-1.1.3}"
 export CLIBDT_PROJECT_AUTHOR="${CLIBDT_PROJECT_AUTHOR:-BuffGwen}"
 export CLIBDT_PROJECT_DESCRIPTION="${CLIBDT_PROJECT_DESCRIPTION:-dynamically changes the player physique based on eating and training habits}"
 

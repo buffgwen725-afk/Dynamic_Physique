@@ -2,6 +2,7 @@
 
 #include "Config.h"
 #include "Food.h"
+#include "PluginUtils.h"
 #include "RaceMenu.h"
 #include "State.h"
 #include "Widgets.h"
@@ -141,8 +142,7 @@ namespace
 
     bool pluginLoaded(std::string_view a_name)
     {
-        auto* data = RE::TESDataHandler::GetSingleton();
-        return data && data->LookupLoadedModByName(a_name) != nullptr;
+        return DP::IsPluginLoaded(a_name);
     }
 
     bool moduleLoaded(const wchar_t* a_name)

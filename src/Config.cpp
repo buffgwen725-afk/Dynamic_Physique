@@ -1,5 +1,6 @@
 #include "Config.h"
 
+#include "PluginUtils.h"
 #include "third_party/json.hpp"
 
 #include <RE/T/TESDataHandler.h>
@@ -21,6 +22,12 @@ namespace
 
     DP::Config g_config;
     DP::Config g_baseConfig;
+
+    bool                   g_hasResolvedProvider{ false };
+    bool                   g_resolvedAutoProvider{ false };
+    bool                   g_resolvedLastSeedLoaded{ false };
+    bool                   g_resolvedSunHelmLoaded{ false };
+    DP::FoodProvider       g_resolvedProvider{ DP::FoodProvider::kLastSeed };
 
     using IniMap = std::unordered_map<std::string, std::string>;
 
@@ -133,8 +140,8 @@ namespace
             return detection;
         }
         detection.dataHandlerReady = true;
-        detection.lastSeedLoaded = data->LookupLoadedModByName("LastSeed.esp") != nullptr;
-        detection.sunHelmLoaded = data->LookupLoadedModByName("SunHelmSurvival.esp") != nullptr;
+        detection.lastSeedLoaded = DP::IsPluginLoaded("LastSeed.esp");
+        detection.sunHelmLoaded = DP::IsPluginLoaded("SunHelmSurvival.esp");
         detection.provider = detection.lastSeedLoaded
                                  ? DP::FoodProvider::kLastSeed
                                  : (detection.sunHelmLoaded ? DP::FoodProvider::kSunHelm
@@ -761,6 +768,8 @@ namespace DP
 
     bool Config::Load()
     {
+        g_hasResolvedProvider = false;
+
         Config loaded;
         ApplyDefaults(loaded);
 
@@ -1048,6 +1057,14 @@ namespace DP
         }
 
         const bool autoDetected = g_baseConfig.food.autoProvider;
+        if (g_hasResolvedProvider &&
+            g_resolvedAutoProvider == autoDetected &&
+            g_resolvedLastSeedLoaded == detection.lastSeedLoaded &&
+            g_resolvedSunHelmLoaded == detection.sunHelmLoaded &&
+            g_resolvedProvider == g_config.food.provider) {
+            return false;
+        }
+
         auto selected = detection.provider;
         if (!autoDetected) {
             selected = g_baseConfig.food.provider;
@@ -1094,6 +1111,11 @@ namespace DP
         Config updated = g_baseConfig;
         applyMCMOverrides(updated);
         g_config = std::move(updated);
+        g_hasResolvedProvider = true;
+        g_resolvedAutoProvider = autoDetected;
+        g_resolvedLastSeedLoaded = detection.lastSeedLoaded;
+        g_resolvedSunHelmLoaded = detection.sunHelmLoaded;
+        g_resolvedProvider = selected;
         return true;
     }
 
