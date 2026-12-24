@@ -183,17 +183,14 @@ namespace
     }
 
     // Last Seed copies its base (BASE) lists into the runtime lists at
-    // startup. Before that happens the runtime lists are empty, so the BASE
-    // list is consulted as a fallback. If the runtime list already has content,
-    // only that list is used to respect reclassifications.
+    // startup. Check the runtime list first, then fall back to the BASE list
+    // even if the runtime list has content. This keeps foods working when a
+    // loaded save has a partially populated runtime list.
     bool lastSeedFormListHas(const std::string& a_spec, RE::TESForm* a_form)
     {
         auto* runtime = resolveFormList(a_spec);
         if (runtime && runtime->HasForm(a_form)) {
             return true;
-        }
-        if (runtime && listHasAnyForms(runtime)) {
-            return false;
         }
 
         const auto baseSpec = a_spec + "BASE";
@@ -201,6 +198,23 @@ namespace
             return base->HasForm(a_form);
         }
         return false;
+    }
+
+    std::string describeFormList(const std::string& a_spec, RE::TESForm* a_form)
+    {
+        const auto state = [a_form](RE::BGSListForm* a_list) -> const char* {
+            if (!a_list) {
+                return "missing";
+            }
+            if (a_list->HasForm(a_form)) {
+                return "has";
+            }
+            return listHasAnyForms(a_list) ? "other" : "empty";
+        };
+
+        const auto runtime_state = state(resolveFormList(a_spec));
+        const auto base_state = state(resolveFormList(a_spec + "BASE"));
+        return a_spec + "(runtime=" + runtime_state + ",base=" + base_state + ")";
     }
 
     bool isIgnored(RE::TESForm* a_form, const DP::FoodSettings& a_settings)
@@ -453,6 +467,20 @@ namespace DP::Food
             if (tierMatches(a_form, tier)) {
                 points = (std::max)(points, tierPoints(tier));
             }
+        }
+
+        if (points <= 0.0f && isLastSeedProvider()) {
+            std::string details;
+            for (const auto& tier : config.tiers) {
+                for (const auto& spec : tier.formLists) {
+                    if (!details.empty()) {
+                        details += "; ";
+                    }
+                    details += describeFormList(spec, a_form);
+                }
+            }
+            SKSE::log::info("Food: form {:08X} matched no Last Seed tier ({})",
+                a_form->GetFormID(), details);
         }
 
         return points > 0.0f ? points : config.defaultPoints;

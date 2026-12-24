@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.5 — 2026-12-24
+
+- Fixed Last Seed food tier matching when the runtime formlist is partially
+  populated but the food is present in the matching `...BASE` formlist (for
+  example `FoodBeefStew` / `000F4314` in `_Seed_Food_RestoreHungerMassiveBASE`).
+  The base list is now also checked when the runtime list does not contain the
+  food.
+- Added diagnostic logging when a food is recognised but matches no Last Seed
+  tier, listing each tier formlist's runtime/base state (`has`, `other`,
+  `empty`, `missing`).
+
 ## 1.1.4 — 2026-12-24
 
 - Food intake is now logged at info level for diagnostics. Each consumed food
