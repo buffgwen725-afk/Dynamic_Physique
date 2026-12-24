@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.4 — 2026-12-24
+
+- Food intake is now logged at info level for diagnostics. Each consumed food
+  logs its EditorID and FormID, Last Seed/SunHelm points, excess points above
+  current hunger, current hunger, whether the player is hungry, and the
+  resulting pending fat. Foods that are recognised but give 0 points are also
+  logged so unrecognised or ignored foods can be distinguished from a failed
+  food event.
+- No gameplay behaviour changed; the logging is intended to diagnose reports
+  where eating food does not appear to raise pending fat.
+
 ## 1.1.3 — 2026-12-24
 
 - Fixed dependency status detection for ESL-flagged (light) plugins. The game

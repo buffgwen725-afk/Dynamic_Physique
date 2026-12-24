@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <string_view>
 
 namespace
@@ -189,22 +190,34 @@ namespace
                 return RE::BSEventNotifyControl::kContinue;
             }
 
+            const char* editorID = form->GetFormEditorID();
+            const char* label = editorID && *editorID ? editorID : "<no EditorID>";
             const auto points = DP::Food::PointsFor(form);
             if (points <= 0.0f) {
+                SKSE::log::info(
+                    "Events: food '{}' ({:08X}) gave 0 points; no fat added",
+                    label, a_event->baseObject);
                 return RE::BSEventNotifyControl::kContinue;
             }
 
             auto& state = DP::State::Get();
             const auto excess = DP::Food::ExcessPointsFor(points);
-            state.AddFood(points, excess, gameHours(), DP::Food::IsHungryOrWorse());
+            const bool hungry = DP::Food::IsHungryOrWorse();
+            state.AddFood(points, excess, gameHours(), hungry);
             DP::Tick::MarkBodyDirty();
             DP::Widgets::Refresh();
 
-            const char* editorID = form->GetFormEditorID();
-            SKSE::log::debug(
-                "Events: food '{}' +{:.1f} points (+{:.1f} excess) (fat={:.3f}, muscle={:.3f})",
-                editorID && *editorID ? editorID : "<no EditorID>",
-                points, excess, state.Fat(), state.Muscle());
+            char hungerBuffer[32]{};
+            float hunger = 0.0f;
+            if (DP::Food::TryGetHunger(hunger)) {
+                std::snprintf(hungerBuffer, sizeof(hungerBuffer), "%.1f", hunger);
+            } else {
+                std::snprintf(hungerBuffer, sizeof(hungerBuffer), "n/a");
+            }
+            SKSE::log::info(
+                "Events: food '{}' ({:08X}) +{:.1f} points (+{:.1f} excess, hunger={}, hungry={}) pendingFat={:.4f} fat={:.3f} muscle={:.3f}",
+                label, a_event->baseObject, points, excess, hungerBuffer,
+                hungry ? "yes" : "no", state.PendingFat(), state.Fat(), state.Muscle());
 
             return RE::BSEventNotifyControl::kContinue;
         }
