@@ -172,6 +172,16 @@
           }
         },
         {
+          "id": "bSkillTreeHoldTraining:Exercise",
+          "type": "toggle",
+          "text": "Train muscle from Skill Tree Hold XP",
+          "help": "Optional compatibility. When SkillTreeHold.dll is loaded and hooked, Skill Tree Hold tree XP replaces vanilla skill XP for training: Blademaster/Axeman/Crusher use the One-handed and Two-handed weights, Knife Fighter/Dual Wielder/Brawler use One-handed, Bowman/Crossbowman use Archery, Shieldbearer uses Block, Juggernaut uses Heavy armor, Skirmisher/Athlete use Light armor, and Blacksmith uses Smithing. No effect when Skill Tree Hold is not installed.",
+          "valueOptions": {
+            "sourceType": "ModSettingBool",
+            "defaultValue": true
+          }
+        },
+        {
           "id": "fOneHanded:Exercise",
           "type": "slider",
           "text": "One-handed",
@@ -878,6 +888,16 @@
           "text": "Pumping Iron",
           "help": "Optional. Detects Pumping Iron so its sleep Weight change can be restored.",
           "id": "sDepPumpingIron:Compat",
+          "valueOptions": {
+            "sourceType": "ModSettingString",
+            "defaultValue": "Not checked"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Skill Tree Hold",
+          "help": "Optional. Detects Skill Tree Hold and its Engine::Grant hook for training muscle from STH tree XP.",
+          "id": "sDepSkillTreeHold:Compat",
           "valueOptions": {
             "sourceType": "ModSettingString",
             "defaultValue": "Not checked"

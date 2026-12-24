@@ -173,6 +173,10 @@
           "type": "boolean",
           "default": true
         },
+        "useSkillTreeHoldTraining": {
+          "type": "boolean",
+          "default": true
+        },
         "skills": {
           "type": "object",
           "additionalProperties": {

@@ -96,6 +96,21 @@ def validate() -> None:
         settings.get("Exercise", {}).get("bSkillXpTraining") == "1",
         "settings.ini: bSkillXpTraining must be 1",
     )
+    need(
+        plugin.get("exercise", {}).get("useSkillTreeHoldTraining") is True,
+        "plugin: exercise.useSkillTreeHoldTraining must default to true",
+    )
+    need(
+        settings.get("Exercise", {}).get("bSkillTreeHoldTraining") == "1",
+        "settings.ini: bSkillTreeHoldTraining must be 1",
+    )
+    need(
+        schema["properties"]["exercise"]["properties"]
+        .get("useSkillTreeHoldTraining", {})
+        .get("default")
+        is True,
+        "schema: exercise.useSkillTreeHoldTraining must default to true",
+    )
     profiles = food.get("profiles", {})
     need(set(profiles) == set(EXPECTED_PROFILES), "plugin: profiles must contain lastseed and sunhelm")
 
@@ -129,6 +144,12 @@ def validate() -> None:
     need(
         xp_toggle["valueOptions"]["defaultValue"] is True,
         "mcm: bSkillXpTraining default must be true",
+    )
+    sth_toggle = next((n for n in nodes if n.get("id") == "bSkillTreeHoldTraining:Exercise"), None)
+    need(sth_toggle is not None, "mcm: missing bSkillTreeHoldTraining:Exercise")
+    need(
+        sth_toggle["valueOptions"]["defaultValue"] is True,
+        "mcm: bSkillTreeHoldTraining default must be true",
     )
     default_food_node = next((n for n in nodes if n.get("id") == "fDefaultPoints:Food"), None)
     need(default_food_node is not None, "mcm: missing fDefaultPoints:Food")
@@ -170,6 +191,7 @@ def validate() -> None:
         "sDepMagelight:Compat",
         "sDepOBody:Compat",
         "sDepPumpingIron:Compat",
+        "sDepSkillTreeHold:Compat",
     }
     found_ids = {node.get("id") for node in nodes}
     missing_dependency_ids = sorted(required_dependency_ids - found_ids)

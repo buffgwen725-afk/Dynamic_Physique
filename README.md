@@ -12,7 +12,8 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
 - **Eating beyond hunger adds fat.** Food eaten to satisfy your current hunger keeps you fed; food eaten past that point becomes excess and gradually increases your fat over the next game hours. You can adjust how long that takes on the Progression page (8 hours by default).
 - **Bigger meals have more impact.** With Last Seed, Dynamic Physique follows Last Seed's own hunger restore amounts (minor 10, major 30, superior 50, massive 70). With SunHelm, light, medium, heavy and soup foods give 40, 75, 125 and 75 points. Unrecognised food gives 10 points by default (adjustable as `Default food points`).
 - **Fat loss needs hunger.** Daily fat loss and the extra burn from training only happen when you are hungry or worse. With Last Seed that starts at the Hungry stage (40); with SunHelm it starts at hunger 140. While well fed or satisfied, your fat will not drop.
-- **Training builds muscle while you sleep.** Using One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery builds up training stimulus from skill XP by default (and still works at skill level 100). You can switch to granting training only on skill increases from Progression. Food adds a little protein. The actual muscle is applied when you sleep, so the Stats page shows how much is waiting for rest. Training also burns a little fat immediately if you are hungry.
+- **Training builds muscle while you sleep.** Using One-Handed, Two-Handed, Block, Heavy Armor, Light Armor, Smithing or Archery builds up training stimulus from skill XP by default (and still works at skill level 100). You can switch to granting training only on skill increases from Progression. The actual muscle is applied when you sleep, so the Stats page shows how much is waiting for rest. Training also burns a little fat immediately if you are hungry.
+- **Optional Skill Tree Hold compatibility.** If Skill Tree Hold is installed, Dynamic Physique hooks its tree XP and uses the physical trees for training instead of vanilla skill XP to avoid double-counting: Blademaster, Axeman and Crusher use the One-handed and Two-handed weights; Knife Fighter, Dual Wielder and Brawler use One-handed; Bowman and Crossbowman use Archery; Shieldbearer uses Block; Juggernaut uses Heavy armor; Skirmisher and Athlete use Light armor; and Blacksmith uses Smithing. Unarmed Brawler XP therefore trains muscle too. Turn **Train muscle from Skill Tree Hold XP** off on Progression to use vanilla skill XP instead.
 - **Muscle fades if you stop using it.** After a couple of days without training, muscle slowly starts to decrease.
 - **Your face changes with fat.** Higher fat adds fullness to the cheeks, cheekbones, jaw, chin and lips through vanilla and RaceMenu/ECE/EFM face morphs. Muscle never changes the face. NPCs keep their own faces untouched.
 - **Your body matches real slider sets.** Fat uses the `Chubby*` sliders plus waist, belly, hip, leg, arm, back and chest support, and softens abdominal definition for a covered look. Muscle builds arms, shoulders, traps, back, abs, glutes, thighs and calves. Female fat includes realistic breast changes, while female muscle uses `MusclePecs` for definition without adding fat to the chest.
@@ -37,11 +38,12 @@ Preview GIFs and the download are on the [GitHub releases page](https://github.c
   - HIMBO for male characters.
 - OBody NG is optional and works alongside Dynamic Physique.
 - Pumping Iron is optional; Dynamic Physique can undo its sleep Weight change.
+- Skill Tree Hold is optional; when installed, its physical skill tree XP can drive muscle training (see Progression and Compatibility).
 - Microsoft Visual C++ Redistributable 2015–2022 x64.
 
 ## Installation
 
-1. Download `DynamicPhysique-1.1.7.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
+1. Download `DynamicPhysique-1.1.8.zip` from the [releases page](https://github.com/buffgwen725-afk/Dynamic_Physique/releases).
 2. Install it with your mod manager (MO2, Vortex or Modhold). It installs one shared config that automatically detects whether Last Seed or SunHelm is loaded.
 3. Make sure `DynamicPhysique.esp` is enabled and only one supported survival mod is active.
 4. Load your save and give the mod a moment to start.
@@ -52,13 +54,13 @@ If you prefer to install manually, copy the contents of the ZIP into `Data/` (ke
 
 Open the menu from **UIHOLD → Mod configuration → Dynamic Physique**, or from **SkyUI → Mod Configuration → Dynamic Physique** when using SkyUI with MCM Helper. The menu has seven pages:
 
-- **Progression** — NPC roll enable/disable and **Reroll all NPCs** controls, plus fat gain and absorption speed, muscle gain from training and food, training burn, daily training limit, the **Train muscle from skill XP** toggle, skill weights, body morph scaling and decay.
+- **Progression** — NPC roll enable/disable and **Reroll all NPCs** controls, plus fat gain and absorption speed, muscle gain from training and food, training burn, daily training limit, the **Train muscle from skill XP** and **Train muscle from Skill Tree Hold XP** toggles, skill weights, body morph scaling and decay.
 - **Stats** — your current progress: fat and muscle stages, fat digesting, muscle waiting for sleep, training points today, hunger, Weight and survival provider. The values refresh when you open the menu.
 - **Food** — default food points, separate Last Seed and SunHelm minimum hunger thresholds for fat loss, and the SunHelm tier point sliders. The active survival mod is detected automatically; with Last Seed the restore amounts come directly from Last Seed.
 - **Face Morphs** — how strongly fat changes your face, how often updates are applied, and how large a change is needed before updating.
 - **HUD Widgets** — enable or disable the Magelight widgets, choose which icons and percentage labels to show, and adjust their position and scale. The widgets start enabled at the bottom right.
 - **Timing** — performance settings for body updates and the mod's update interval.
-- **Compatibility** — dependency status alerts (DLL, RaceMenu/BodyMorph and FaceMorph, Last Seed/SunHelm, food provider, MCM UI, Magelight UI, OBody NG and Pumping Iron), plus undo Pumping Iron's Weight change after sleeping, pause morph updates while RaceMenu is open, and enable extra logging for missing face morphs. An overall dependency summary also appears on the start page.
+- **Compatibility** — dependency status alerts (DLL, RaceMenu/BodyMorph and FaceMorph, Last Seed/SunHelm, food provider, MCM UI, Magelight UI, OBody NG, Pumping Iron and Skill Tree Hold), plus undo Pumping Iron's Weight change after sleeping, pause morph updates while RaceMenu is open, and enable extra logging for missing face morphs. An overall dependency summary also appears on the start page.
 
 Settings are stored in `MCM/Settings/DynamicPhysique.ini` and override the defaults. If a change does not seem to apply right away, close the menu and wait a moment, or run `skee dfm_reload` in the console. Deleting that file resets everything to the defaults.
 
@@ -85,7 +87,8 @@ RaceMenu registers Dynamic Physique's console commands under its `skee` command:
 ## Troubleshooting
 
 - **The MCM does not appear:** make sure `DynamicPhysique.esp` is enabled and that UIHOLD or SkyUI + MCM Helper is installed.
-- **Checking missing dependencies:** open the **Compatibility** page in the MCM. It shows whether the DLL, RaceMenu BodyMorph/FaceMorph, Last Seed/SunHelm hunger, MCM UI, Magelight UI, OBody NG and Pumping Iron are detected; the start page shows an overall OK or WARNING summary. If the DLL is not loaded, the defaults show a warning until the SKSE log reports it loaded.
+- **Checking missing dependencies:** open the **Compatibility** page in the MCM. It shows whether the DLL, RaceMenu BodyMorph/FaceMorph, Last Seed/SunHelm hunger, MCM UI, Magelight UI, OBody NG, Pumping Iron and Skill Tree Hold are detected; the start page shows an overall OK or WARNING summary. If the DLL is not loaded, the defaults show a warning until the SKSE log reports it loaded.
+- **Skill Tree Hold training does not seem to trigger:** check that Skill Tree Hold is enabled (`bEnabled=1` in `Data/SKSE/Plugins/Skill Tree Hold.ini`), that **Train muscle from Skill Tree Hold XP** is on, and look for `SkillTraining: SkillTreeHold.dll Engine::Grant hook installed` and the first-use line `SkillTraining: Skill Tree Hold 'Brawler' ...` in `Dynamic_Physique.log`. Magic, stealth, social, exploration, faith and guild STH trees do not add muscle; only the physical trees listed under What it does do. When compatibility is active, Skill Tree Hold XP replaces vanilla skill XP for training.
 - **The HUD widgets are missing:** make sure Magelight UI is installed, `Enable HUD widgets` is on in HUD Widgets, `Data/Magelight/DynamicPhysique/views/hud/index.html` is present, and restart the game after installing.
 - **Stats look out of date:** close and reopen the MCM; the page refreshes when opened.
 - **Food does not raise fat:** check that Last Seed or SunHelm is active and that you are eating beyond your current hunger. Unrecognised food gives 10 points by default, adjustable with `Default food points`. Run `skee dfm_status` in the console to see the active provider and hunger; the log also reports `Config: detected survival provider=...` (Last Seed is preferred if both plugin files are loaded). Each eaten food is logged with its points, excess above current hunger and resulting pending fat.
@@ -107,6 +110,7 @@ RaceMenu registers Dynamic Physique's console commands under its `skee` command:
 - Every humanoid NPC base is rolled once per playthrough and stored as a single list in the co-save. Creatures, children and the player are excluded. NPCs only keep their rolled fat and muscle values; they do not have food, training, decay or pending progress. NPC faces are not changed.
 - The in-game menu requires UIHOLD or SkyUI + MCM Helper.
 - The HUD widgets use Magelight UI (included with UIHOLD); PrismaUI and iWant Widgets are not used.
+- Skill Tree Hold compatibility is optional. When `SkillTreeHold.dll` is loaded and enabled, Dynamic Physique hooks its `Engine::Grant` tree XP and maps only physical trees to the existing exercise weights. While active, Skill Tree Hold XP replaces vanilla skill XP for training so the same weapon hit is not counted twice. If Skill Tree Hold is missing, disabled in its INI, or its function signature changes in an update, compatibility is skipped and vanilla skill XP training remains active; the log reports the reason.
 
 ## Credits and license
 

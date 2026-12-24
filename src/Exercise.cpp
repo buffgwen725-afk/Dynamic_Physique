@@ -141,3 +141,137 @@ namespace DP::Exercise
         return (std::clamp)(pointsPerLevel * progress, 0.0f, 10.0f);
     }
 }
+
+namespace
+{
+    using AVC = RE::ActorValue;
+
+    struct SkillTreeHoldTreeMapping
+    {
+        int         tree;
+        const char* name;
+        const char* weight;
+        bool        splitOneTwoHanded;
+    };
+
+    // STH::T order from Skill Tree Hold 0.5.67. Only training-relevant trees
+    // are mapped; magic, stealth, social, exploration, faith and guild trees
+    // do not add muscle.
+    constexpr SkillTreeHoldTreeMapping kSkillTreeHoldMappings[] = {
+        { 0, "Blademaster", nullptr, true },
+        { 1, "Axeman", nullptr, true },
+        { 2, "Crusher", nullptr, true },
+        { 3, "Knife Fighter", "OneHanded", false },
+        { 4, "Dual Wielder", "OneHanded", false },
+        { 5, "Bowman", "Archery", false },
+        { 6, "Crossbowman", "Archery", false },
+        { 7, "Shieldbearer", "Block", false },
+        { 8, "Brawler", "OneHanded", false },
+        { 9, "Juggernaut", "HeavyArmor", false },
+        { 10, "Skirmisher", "LightArmor", false },
+        { 11, "Athlete", "LightArmor", false },
+        { 30, "Blacksmith", "Smithing", false }
+    };
+
+    const SkillTreeHoldTreeMapping* findSkillTreeHoldMapping(int a_tree)
+    {
+        for (const auto& mapping : kSkillTreeHoldMappings) {
+            if (mapping.tree == a_tree) {
+                return &mapping;
+            }
+        }
+        return nullptr;
+    }
+
+    float skillTreeHoldWeight(int a_tree)
+    {
+        const auto* mapping = findSkillTreeHoldMapping(a_tree);
+        if (!mapping) {
+            return 0.0f;
+        }
+
+        const auto& skills = DP::Config::Get().exercise.skills;
+        if (mapping->splitOneTwoHanded) {
+            const auto oneHanded = configuredWeight(skills, "OneHanded");
+            const auto twoHanded = configuredWeight(skills, "TwoHanded");
+            return 0.5f * (oneHanded + twoHanded);
+        }
+
+        return configuredWeight(skills, mapping->weight);
+    }
+
+    // STH::Engine::Grant computes the next level threshold as
+    // pow(level, 2.0) * 6.0 + 40.0.
+    double skillTreeHoldXpNeeded(int a_level)
+    {
+        const auto level = static_cast<double>((std::max)(0, a_level));
+        return 6.0 * level * level + 40.0;
+    }
+
+    float skillTreeHoldLevelFactor(int a_level)
+    {
+        const auto cappedLevel = static_cast<float>((std::clamp)(a_level, 0, 100));
+        return 1.0f + cappedLevel * 0.005f;
+    }
+}
+
+namespace DP::Exercise
+{
+    bool IsSkillTreeHoldTree(int a_tree)
+    {
+        return findSkillTreeHoldMapping(a_tree) != nullptr;
+    }
+
+    const char* SkillTreeHoldTreeName(int a_tree)
+    {
+        const auto* mapping = findSkillTreeHoldMapping(a_tree);
+        return mapping ? mapping->name : "Unknown";
+    }
+
+    float PointsForSkillTreeHoldXp(int a_tree, double a_effectiveXp, int a_oldLevel)
+    {
+        if (a_effectiveXp <= 0.0) {
+            return 0.0f;
+        }
+
+        const auto weight = skillTreeHoldWeight(a_tree);
+        if (weight <= 0.0f) {
+            return 0.0f;
+        }
+
+        auto remaining = a_effectiveXp;
+        auto level = (std::clamp)(a_oldLevel, 0, 10000);
+        double equivalentLevels = 0.0;
+
+        // Sum each crossed tree level plus the fraction of the next one.
+        for (int step = 0; step < 4096 && remaining > 0.0 && level < 10000; ++step) {
+            const auto needed = skillTreeHoldXpNeeded(level);
+            if (remaining >= needed) {
+                remaining -= needed;
+                equivalentLevels += 1.0;
+                ++level;
+            } else {
+                equivalentLevels += remaining / needed;
+                remaining = 0.0;
+            }
+        }
+
+        const auto pointsPerLevel = weight * skillTreeHoldLevelFactor(a_oldLevel);
+        return (std::clamp)(pointsPerLevel * static_cast<float>(equivalentLevels), 0.0f, 10.0f);
+    }
+
+    float PointsForSkillTreeHoldLevel(int a_tree, int a_newLevel, int a_levelsGained)
+    {
+        if (a_levelsGained <= 0) {
+            return 0.0f;
+        }
+
+        const auto weight = skillTreeHoldWeight(a_tree);
+        if (weight <= 0.0f) {
+            return 0.0f;
+        }
+
+        const auto pointsPerLevel = weight * skillTreeHoldLevelFactor(a_newLevel);
+        return (std::clamp)(pointsPerLevel * static_cast<float>(a_levelsGained), 0.0f, 10.0f);
+    }
+}

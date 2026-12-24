@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="${1:-1.1.7}"
+VERSION="${1:-1.1.8}"
 ZIP="${ZIP_ROOT:-/home/christian/dev/tools/zip-root}/usr/bin/zip"
 DLL="$ROOT/build/linux-clangcl/Dynamic_Physique.dll"
 

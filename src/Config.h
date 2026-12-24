@@ -78,6 +78,7 @@ namespace DP
     struct ExerciseSettings
     {
         bool                                   useSkillXpTraining{ true };
+        bool                                   useSkillTreeHoldTraining{ true };
         std::unordered_map<std::string, float> skills;
     };
 

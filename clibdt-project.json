@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Dynamic_Physique",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "author": "BuffGwen",
   "description": "dynamically changes a player's physique based on their eating and training habits",
   "libraries": {

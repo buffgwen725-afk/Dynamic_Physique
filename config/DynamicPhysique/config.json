@@ -115,6 +115,7 @@
   },
   "exercise": {
     "useSkillXpTraining": true,
+    "useSkillTreeHoldTraining": true,
     "skills": {
       "OneHanded": 1.0,
       "TwoHanded": 1.2,

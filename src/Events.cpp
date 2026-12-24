@@ -9,6 +9,7 @@
 #include "NpcMorphs.h"
 #include "PluginUtils.h"
 #include "RaceMenu.h"
+#include "SkillTraining.h"
 #include "State.h"
 #include "Tick.h"
 #include "Widgets.h"
@@ -234,7 +235,8 @@ namespace
                 a_event->player != RE::PlayerCharacter::GetSingleton()) {
                 return RE::BSEventNotifyControl::kContinue;
             }
-            if (DP::Config::Get().exercise.useSkillXpTraining) {
+            if (DP::Config::Get().exercise.useSkillXpTraining ||
+                DP::SkillTraining::IsSkillTreeHoldTrainingActive()) {
                 return RE::BSEventNotifyControl::kContinue;
             }
 

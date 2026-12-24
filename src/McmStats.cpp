@@ -4,6 +4,7 @@
 #include "Food.h"
 #include "PluginUtils.h"
 #include "RaceMenu.h"
+#include "SkillTraining.h"
 #include "State.h"
 #include "Widgets.h"
 
@@ -246,6 +247,12 @@ namespace
         const std::string pumpingIronStatus =
             config.compat.pumpingIronPlugin.empty() ? "Disabled in config" :
             (pumpingIronLoaded ? "Detected (optional)" : "Not installed (optional)");
+        const std::string skillTreeHoldStatus =
+            !DP::SkillTraining::IsSkillTreeHoldLoaded() ? "Not installed (optional)" :
+            (!DP::SkillTraining::IsSkillTreeHoldHookInstalled() ? "Loaded (hook unavailable)" :
+                (config.exercise.useSkillTreeHoldTraining
+                    ? "Detected (optional, active)"
+                    : "Detected (disabled in settings)"));
 
         std::string summary;
         if (warnings.empty()) {
@@ -279,7 +286,8 @@ namespace
             { "sDepUI:Compat", std::move(uiStatus) },
             { "sDepMagelight:Compat", magelightStatus },
             { "sDepOBody:Compat", oBodyStatus },
-            { "sDepPumpingIron:Compat", pumpingIronStatus }
+            { "sDepPumpingIron:Compat", pumpingIronStatus },
+            { "sDepSkillTreeHold:Compat", skillTreeHoldStatus }
         };
     }
 

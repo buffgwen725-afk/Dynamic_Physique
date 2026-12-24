@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.8 — 2026-12-24
+
+- Added optional **Skill Tree Hold** compatibility. When `SkillTreeHold.dll`
+  is loaded and enabled, Dynamic Physique hooks STH's `Engine::Grant` and turns
+  physical skill-tree XP into training points using each tree's own level
+  curve (`6 * level^2 + 40` XP per level). It works in both skill-XP mode
+  (continuous, including high levels) and skill-up mode (on STH tree level
+  increases).
+- Mapped STH trees use the existing exercise weights on Progression:
+  Blademaster/Axeman/Crusher average One-handed and Two-handed; Knife
+  Fighter/Dual Wielder/Brawler use One-handed (so unarmed Brawler XP trains
+  muscle); Bowman/Crossbowman use Archery; Shieldbearer uses Block; Juggernaut
+  uses Heavy armor; Skirmisher/Athlete use Light armor; Blacksmith uses
+  Smithing.
+- While the STH compatibility hook is active and enabled, STH tree XP replaces
+  vanilla skill XP as the training source to avoid double-counting. Turning
+  **Train muscle from Skill Tree Hold XP** off on Progression restores vanilla
+  skill XP training. If STH is not installed, disabled in its INI, or its
+  signature is not recognised, compatibility is skipped and vanilla training
+  remains active.
+- Added a Skill Tree Hold status row on the Compatibility MCM page and
+  diagnostic logs for hook installation, unavailable signatures and first
+  training gain per STH tree (`SkillTraining: Skill Tree Hold 'Brawler' ...`).
+- Added a safety check when reading STH tree levels; worker-thread XP grants
+  are applied on the main thread.
+
 ## 1.1.7 — 2026-12-24
 
 - Added skill-XP based muscle training and made it the default method. A hook on

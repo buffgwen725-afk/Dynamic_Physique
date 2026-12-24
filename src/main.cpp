@@ -24,11 +24,13 @@ namespace
         case SKSE::MessagingInterface::kPostPostLoad:
             DP::RaceMenu::RequestInterfaces();
             DP::DebugCommands::Register();
+            DP::SkillTraining::InstallSkillTreeHold();
             DP::Events::Register();
             break;
 
         case SKSE::MessagingInterface::kDataLoaded:
             DP::Config::ResolveProvider();
+            DP::SkillTraining::InstallSkillTreeHold();
             DP::RaceMenu::RequestInterfaces();
             DP::DebugCommands::Register();
             DP::Events::Register();
@@ -70,7 +72,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     SKSE::log::init();
 
-    SKSE::log::info("DynamicPhysique: loading plugin v1.1.7");
+    SKSE::log::info("DynamicPhysique: loading plugin v1.1.8");
 
     DP::Config::Load();
     DP::Tick::Install();

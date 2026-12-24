@@ -266,6 +266,7 @@ namespace
         applyTier("fSoupPoints", "soup");
 
         applyBool("Exercise", "bSkillXpTraining", a_config.exercise.useSkillXpTraining);
+        applyBool("Exercise", "bSkillTreeHoldTraining", a_config.exercise.useSkillTreeHoldTraining);
 
         applySkill("fOneHanded", "OneHanded");
         applySkill("fTwoHanded", "TwoHanded");
@@ -552,6 +553,7 @@ namespace DP
         a_config.food.itemOverrides.clear();
 
         a_config.exercise.useSkillXpTraining = true;
+        a_config.exercise.useSkillTreeHoldTraining = true;
         a_config.exercise.skills = {
             { "OneHanded", 1.0f },
             { "TwoHanded", 1.2f },
@@ -948,6 +950,7 @@ namespace DP
         if (root.contains("exercise") && root.at("exercise").is_object()) {
             const auto& exercise = root.at("exercise");
             readBool(exercise, "exercise", "useSkillXpTraining", loaded.exercise.useSkillXpTraining);
+            readBool(exercise, "exercise", "useSkillTreeHoldTraining", loaded.exercise.useSkillTreeHoldTraining);
             if (exercise.contains("skills")) {
                 parseSkills(exercise.at("skills"), loaded.exercise.skills);
             }
